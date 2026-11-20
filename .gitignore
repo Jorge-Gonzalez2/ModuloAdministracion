@@ -1,0 +1,22 @@
+# Entorno virtual
+.venv/
+venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Bases de datos locales
+*.sqlite3
+
+# Configuración privada
+.env
+.env.*
+
+# Editores
+.vscode/
+.idea/
+
+# Otros
+*.log
