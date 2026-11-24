@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Panel administrativo - QuickLunch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+  <div class="layout">
+    <aside class="side">
+      <p class="brand">QuickLunch</p>
+      <nav class="side__nav" aria-label="Secciones del panel">
+        <button type="button" class="nav is-active" data-vista="resumen" aria-pressed="true">Resumen</button>
+        <button type="button" class="nav" data-vista="pedidos" aria-pressed="false">Pedidos</button>
+      </nav>
+      <div class="side__foot">
+        <p class="muted" id="usuario-activo">Sesión: {{ request.user.username }}</p>
+        <form method="post" action="{% url 'usuarios:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--ghost" id="salir">Cerrar sesión</button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="vista-resumen" class="vista">
+        <h1>Resumen</h1>
+        <p class="muted">Vista de demostración: indicadores ficticios, todavía sin conectar con MariaDB.</p>
+        <dl class="kpis" id="kpis"></dl>
+
+        <div class="cols">
+          <section>
+            <h2>Pedidos por día (ejemplo)</h2>
+            <div class="bars" id="grafico"></div>
+          </section>
+          <section>
+            <h2>Productos más solicitados (ejemplo)</h2>
+            <table>
+              <thead><tr><th>Producto</th><th class="num">Porciones</th></tr></thead>
+              <tbody id="top-productos"></tbody>
+            </table>
+          </section>
+        </div>
+      </section>
+
+      <section id="vista-pedidos" class="vista" hidden>
+        <h1>Pedidos</h1>
+        <p class="muted">Datos de ejemplo. Los filtros y la exportación CSV se implementarán en Django.</p>
+        <div class="scroll">
+          <table class="tabla-pedidos">
+            <thead>
+              <tr><th>N.º</th><th>Trabajador</th><th>Producto</th><th>Cantidad</th><th>Estado</th><th>Fecha</th></tr>
+            </thead>
+            <tbody id="lista-pedidos"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="{% static 'js/data-demo.js' %}"></script>
+  <script src="{% static 'js/dashboard.js' %}"></script>
+</body>
+</html>

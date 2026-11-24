@@ -1,0 +1,45 @@
+/* Panel administrativo */
+.layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+
+.side {
+  background: var(--surface); border-right: 1px solid var(--line);
+  padding: 28px 20px; display: flex; flex-direction: column; gap: 32px;
+}
+.side__nav { display: flex; flex-direction: column; gap: 2px; }
+.nav {
+  background: none; border: 0; text-align: left; color: var(--muted);
+  padding: 8px 10px; border-radius: 6px;
+}
+.nav:hover { color: var(--ink); }
+.nav.is-active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.side__foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+
+.main { padding: 40px; max-width: 980px; width: 100%; }
+.vista[hidden] { display: none; }
+
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 32px 0 40px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.kpis div { padding: 20px 20px 20px 0; }
+.kpis div + div { padding-left: 20px; border-left: 1px solid var(--line); }
+.kpis dt { color: var(--muted); font-size: .85rem; }
+.kpis dd { margin: 4px 0 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; }
+.kpis small { display: block; font-size: .8rem; font-weight: 500; color: var(--accent); }
+
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 48px; }
+
+.bars { display: flex; align-items: flex-end; gap: 12px; height: 200px; }
+.bars div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); }
+.bars i { display: block; width: 100%; max-width: 28px; background: var(--line); border-radius: 4px 4px 0 0; }
+.bars em { font-style: normal; }
+
+.scroll { overflow-x: auto; margin-top: 24px; }
+.tabla-pedidos th, .tabla-pedidos td { text-align: center; padding-left: 16px; padding-right: 16px; }
+
+@media (max-width: 720px) {
+  .layout { grid-template-columns: 1fr; }
+  .side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .side__nav { flex-direction: row; }
+  .side__foot { margin: 0 0 0 auto; flex-direction: row; align-items: center; }
+  .side__foot .muted { display: none; }
+  .main { padding: 24px 18px; }
+  .kpis div + div { border-left: 0; padding-left: 0; }
+}

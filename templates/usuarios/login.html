@@ -1,23 +1,73 @@
+
+{% load static %}
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>QuickLunch - Login</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Iniciar sesion - QuickLunch</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    <link rel="stylesheet" href="{% static 'css/login.css' %}">
 </head>
+
 <body>
 
-    <h1>QuickLunch</h1>
-    <h2>Inicio de sesion</h2>
+    <main class="login">
 
-    <form method="POST">
-        {% csrf_token %}
+        <form method="POST" class="login__form">
+            {% csrf_token %}
 
-        {{ form.as_p }}
+            <p class="brand">QuickLunch</p>
 
-        <button type="submit">
-            Iniciar sesion
-        </button>
-    </form>
+            <h1>Iniciar sesion</h1>
+            <p class="muted">Accede al panel de administracion.</p>
+
+            <label for="{{ form.username.id_for_label }}">
+                Usuario
+            </label>
+            {{ form.username }}
+
+            <label for="{{ form.password.id_for_label }}">
+                Contraseña
+            </label>
+            {{ form.password }}
+
+            {% if form.errors %}
+                <div class="error" role="alert">
+                    {% for error in form.non_field_errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+
+                    {% for error in form.username.errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+
+                    {% for error in form.password.errors %}
+                        <p>{{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <button type="submit" class="btn">
+                Iniciar sesion
+            </button>
+
+        </form>
+
+    </main>
 
 </body>
 </html>
