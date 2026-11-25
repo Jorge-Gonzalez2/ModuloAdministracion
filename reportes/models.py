@@ -9,17 +9,8 @@ from django.core.validators import MinValueValidator
 # ==========================================
 
 class Producto(models.Model):
-    nombre = models.CharField(
-        max_length=100,
-        unique=True
-    )
-
-    precio = models.DecimalField(
-        max_digits=10,
-        decimal_places=2,
-        validators=[MinValueValidator(0)]
-    )
-
+    nombre = models.CharField(max_length=100, unique=True)
+    precio = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
     activo = models.BooleanField(default=True)
 
     class Meta:
@@ -55,15 +46,9 @@ class Pedido(models.Model):
 
     fecha_servicio = models.DateField()
 
-    fecha_hora_creacion = models.DateTimeField(
-        auto_now_add=True
-    )
+    fecha_hora_creacion = models.DateTimeField(auto_now_add=True)
 
-    estado = models.CharField(
-        max_length=20,
-        choices=Estado.choices,
-        default=Estado.CONFIRMADO
-    )
+    estado = models.CharField(max_length=20,choices=Estado.choices,default=Estado.CONFIRMADO)
 
     class Meta:
         verbose_name = "Pedido"
@@ -86,21 +71,9 @@ class Pedido(models.Model):
 
 class DetallePedido(models.Model):
 
-    pedido = models.ForeignKey(
-        Pedido,
-        on_delete=models.CASCADE,
-        related_name="detalles"
-    )
-
-    producto = models.ForeignKey(
-        Producto,
-        on_delete=models.PROTECT,
-        related_name="detalles_pedido"
-    )
-
-    cantidad = models.PositiveIntegerField(
-        validators=[MinValueValidator(1)]
-    )
+    pedido = models.ForeignKey(Pedido ,on_delete=models.CASCADE, related_name="detalles")
+    producto = models.ForeignKey(Producto, on_delete=models.PROTECT, related_name="detalles_pedido")
+    cantidad = models.PositiveIntegerField(validators=[MinValueValidator(1)])
 
     class Meta:
         verbose_name = "Detalle de pedido"
@@ -130,29 +103,11 @@ class Historial(models.Model):
         CONSULTA = "consulta", "Consulta de reporte"
         EXPORTACION = "exportacion", "Exportación CSV"
 
-    usuario = models.ForeignKey(
-        settings.AUTH_USER_MODEL,
-        on_delete=models.PROTECT,
-        related_name="historial_reportes"
-    )
-
-    entidad = models.CharField(
-        max_length=50,
-        default="Pedido"
-    )
-
-    accion = models.CharField(
-        max_length=20,
-        choices=Accion.choices
-    )
-
-    fecha_hora = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    detalle = models.TextField(
-        blank=True
-    )
+    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="historial_reportes")
+    entidad = models.CharField(max_length=50, default="Pedido")
+    accion = models.CharField(max_length=20,choices=Accion.choices)
+    fecha_hora = models.DateTimeField(auto_now_add=True)
+    detalle = models.TextField(blank=True)
 
     class Meta:
         verbose_name = "Registro de auditoría"

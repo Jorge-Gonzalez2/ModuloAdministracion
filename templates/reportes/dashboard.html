@@ -18,12 +18,13 @@
       <nav class="side__nav" aria-label="Secciones del panel">
         <button type="button" class="nav is-active" data-vista="resumen" aria-pressed="true">Resumen</button>
         <button type="button" class="nav" data-vista="pedidos" aria-pressed="false">Pedidos</button>
+        <a href="{% url 'reportes:auditoria' %}" class="nav">Auditoría</a>
       </nav>
       <div class="side__foot">
-        <p class="muted" id="usuario-activo">Sesión: {{ request.user.username }}</p>
+        <p class="muted">Sesión: {{ request.user.username }}</p>
         <form method="post" action="{% url 'usuarios:logout' %}">
           {% csrf_token %}
-          <button type="submit" class="btn btn--ghost" id="salir">Cerrar sesión</button>
+          <button type="submit" class="btn btn--ghost">Cerrar sesión</button>
         </form>
       </div>
     </aside>
@@ -31,19 +32,38 @@
     <main class="main">
       <section id="vista-resumen" class="vista">
         <h1>Resumen</h1>
-        <p class="muted">Vista de demostración: indicadores ficticios, todavía sin conectar con MariaDB.</p>
-        <dl class="kpis" id="kpis"></dl>
+        <p class="muted">Indicadores calculados desde los pedidos registrados en MariaDB.</p>
+        <dl class="kpis">
+          <div><dt>Total de pedidos</dt><dd>{{ indicadores.total }}</dd></div>
+          <div><dt>Confirmados</dt><dd>{{ indicadores.confirmados }}</dd></div>
+          <div><dt>Cancelados</dt><dd>{{ indicadores.cancelados }}</dd></div>
+          <div><dt>Porciones confirmadas</dt><dd>{{ indicadores.porciones }}</dd></div>
+        </dl>
 
         <div class="cols">
           <section>
-            <h2>Pedidos por día (ejemplo)</h2>
-            <div class="bars" id="grafico"></div>
+            <h2>Pedidos por día</h2>
+            {% if grafico %}
+              <div class="bars" id="grafico">
+                {% for punto in grafico %}
+                  <div><span>{{ punto.total }}</span><i style="height: {{ punto.alto }}px"></i><em>{{ punto.fecha|date:'d/m' }}</em></div>
+                {% endfor %}
+              </div>
+            {% else %}
+              <p class="muted">No hay pedidos para graficar.</p>
+            {% endif %}
           </section>
           <section>
-            <h2>Productos más solicitados (ejemplo)</h2>
+            <h2>Productos más solicitados (confirmados)</h2>
             <table>
               <thead><tr><th>Producto</th><th class="num">Porciones</th></tr></thead>
-              <tbody id="top-productos"></tbody>
+              <tbody>
+                {% for producto in top_productos %}
+                  <tr><td>{{ producto.nombre }}</td><td class="num">{{ producto.total }}</td></tr>
+                {% empty %}
+                  <tr><td colspan="2">No hay productos confirmados.</td></tr>
+                {% endfor %}
+              </tbody>
             </table>
           </section>
         </div>
@@ -51,20 +71,52 @@
 
       <section id="vista-pedidos" class="vista" hidden>
         <h1>Pedidos</h1>
-        <p class="muted">Datos de ejemplo. Los filtros y la exportación CSV se implementarán en Django.</p>
+        <p class="muted">Consulta, filtra y exporta los registros almacenados.</p>
+
+        <form method="get" action="{% url 'reportes:dashboard' %}" class="filtros" id="form-filtros">
+          <input type="hidden" name="vista" value="pedidos">
+          <div class="filtros__grid">
+            <div><label for="{{ formulario.fecha.id_for_label }}">Fecha de servicio</label>{{ formulario.fecha }}</div>
+            <div><label for="{{ formulario.estado.id_for_label }}">Estado</label>{{ formulario.estado }}</div>
+            <div><label for="{{ formulario.trabajador.id_for_label }}">Trabajador</label>{{ formulario.trabajador }}</div>
+          </div>
+          {% if formulario.errors %}
+            <p class="form-error" role="alert">Hay filtros inválidos. Revisa la fecha, el estado y el trabajador.</p>
+          {% endif %}
+          <div class="filtros__acciones">
+            <button type="submit" class="btn">Aplicar filtros</button>
+            <a class="btn btn--ghost" href="{% url 'reportes:dashboard' %}?vista=pedidos">Limpiar filtros</a>
+            <a class="btn btn--ghost" href="{% url 'reportes:exportar_csv' %}?{{ request.GET.urlencode }}">Exportar CSV</a>
+          </div>
+        </form>
+        <p class="muted">
+            Mostrando {{ filas|length }} pedido(s).
+        </p>
         <div class="scroll">
           <table class="tabla-pedidos">
             <thead>
-              <tr><th>N.º</th><th>Trabajador</th><th>Producto</th><th>Cantidad</th><th>Estado</th><th>Fecha</th></tr>
+              <tr><th>N.º</th><th>Trabajador</th><th>Fecha de servicio</th><th>Productos</th><th>Porciones</th><th>Estado</th></tr>
             </thead>
-            <tbody id="lista-pedidos"></tbody>
+            <tbody>
+              {% for fila in filas %}
+                <tr>
+                  <td>{{ fila.id }}</td>
+                  <td>{{ fila.trabajador }}</td>
+                  <td>{{ fila.fecha|date:'d/m/Y' }}</td>
+                  <td>{{ fila.productos }}</td>
+                  <td>{{ fila.porciones }}</td>
+                  <td><span class="estado estado--{{ fila.estado }}">{{ fila.estado_texto }}</span></td>
+                </tr>
+              {% empty %}
+                <tr><td colspan="6" class="empty">No se encontraron pedidos con estos filtros.</td></tr>
+              {% endfor %}
+            </tbody>
           </table>
         </div>
+        
       </section>
     </main>
   </div>
-
-  <script src="{% static 'js/data-demo.js' %}"></script>
   <script src="{% static 'js/dashboard.js' %}"></script>
 </body>
 </html>

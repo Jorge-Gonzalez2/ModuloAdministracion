@@ -1,4 +1,3 @@
-/* Panel administrativo */
 .layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
 
 .side {
@@ -34,6 +33,43 @@
 .scroll { overflow-x: auto; margin-top: 24px; }
 .tabla-pedidos th, .tabla-pedidos td { text-align: center; padding-left: 16px; padding-right: 16px; }
 
+
+/* Mejoras visuales del resumen */
+
+.kpis {
+    gap: 14px;
+    border: none;
+}
+
+.kpis div,
+.kpis div + div {
+    background: var(--surface);
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+}
+
+.kpis dd {
+    font-size: 1.9rem;
+    font-weight: 700;
+    margin-top: 8px;
+}
+
+/* Mejoras visuales de la tabla */
+
+.tabla-pedidos tbody tr:hover {
+    background: var(--accent-soft);
+}
+
+.tabla-pedidos th {
+    font-weight: 600;
+}
+
+.tabla-pedidos td {
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+
 @media (max-width: 720px) {
   .layout { grid-template-columns: 1fr; }
   .side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
@@ -42,4 +78,122 @@
   .side__foot .muted { display: none; }
   .main { padding: 24px 18px; }
   .kpis div + div { border-left: 0; padding-left: 0; }
+}
+
+.nav { display: block; text-decoration: none; font-size: inherit; }
+.filtros { margin-top: 22px; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; background: var(--surface); }
+.filtros__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.filtros label { margin: 0 0 6px; }
+.filtros input, .filtros select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--surface); font: inherit; }
+.filtros__acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.filtros__acciones .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.form-error { color: var(--danger); margin: 10px 0 0; }
+.estado { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 600; }
+.estado--confirmado { color: #146c43; background: #d1e7dd; }
+.estado--cancelado { color: #b02a37; background: #f8d7da; }
+.empty { text-align: center; color: var(--muted); padding: 26px !important; }
+.scroll { overflow-x: auto; }
+.scroll table { min-width: 650px; }
+@media (max-width: 720px) {
+  .filtros__grid { grid-template-columns: 1fr; }
+  .filtros { padding: 14px; }
+  .filtros__acciones .btn { flex: 1 1 100%; }
+}
+
+
+
+/* =========================================
+   MEJORAS DE TABLAS - QUICKLUNCH
+   ========================================= */
+
+.tabla-pedidos,
+.tabla-auditoria {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    border-collapse: separate;
+    border-spacing: 0;
+    overflow: hidden;
+}
+
+/* Encabezados */
+
+.tabla-pedidos th,
+.tabla-auditoria th {
+    background: var(--accent-soft);
+    color: var(--ink);
+    font-weight: 600;
+    padding: 14px 16px;
+}
+
+/* Filas */
+
+.tabla-pedidos td,
+.tabla-auditoria td {
+    padding: 14px 16px;
+    transition: background-color 0.15s ease;
+}
+
+/* Resaltar la fila seleccionada */
+
+.tabla-pedidos tbody tr:hover,
+.tabla-auditoria tbody tr:hover {
+    background: var(--accent-soft);
+}
+
+/* Evitar borde inferior innecesario */
+
+.tabla-pedidos tbody tr:last-child td,
+.tabla-auditoria tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Permitir textos largos en los productos */
+
+.tabla-pedidos td:nth-child(4) {
+    white-space: normal;
+    min-width: 180px;
+    overflow-wrap: anywhere;
+}
+
+
+/* =========================================
+   AUDITORÍA - ESTILOS VISUALES
+   ========================================= */
+
+.auditoria-accion {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 999px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* Consulta de reportes */
+
+.auditoria-accion--consulta {
+    color: #1d4ed8;
+    background: #dbeafe;
+}
+
+/* Exportación de CSV */
+
+.auditoria-accion--exportacion {
+    color: #146c43;
+    background: #d1e7dd;
+}
+
+/* Columna de detalles */
+
+.tabla-auditoria td:last-child {
+    white-space: normal;
+    min-width: 240px;
+    overflow-wrap: anywhere;
+}
+
+/* Fecha y hora sin saltos de línea */
+
+.tabla-auditoria td:nth-child(4) {
+    white-space: nowrap;
 }

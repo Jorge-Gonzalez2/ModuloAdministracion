@@ -1,0 +1,46 @@
+.login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.login__form {
+    width: 100%;
+    max-width: 340px;
+}
+
+.login__form .brand {
+    margin-bottom: 28px;
+}
+
+.login__form h1 {
+    margin-bottom: 8px;
+}
+
+.login__form .muted {
+    margin-bottom: 30px;
+}
+
+.login__form label {
+    display: block;
+    margin: 18px 0 6px;
+}
+
+.login__form input {
+    width: 100%;
+}
+
+.login__form .btn {
+    display: block;
+    width: 100%;
+    margin-top: 16px;
+}
+
+.error {
+    color: var(--danger);
+    font-size: 0.85rem;
+    min-height: 20px;
+    margin-top: 12px;
+}

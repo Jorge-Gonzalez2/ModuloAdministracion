@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auditoría - QuickLunch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'css/base.css' %}">
+  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+</head>
+<body>
+  <div class="layout">
+    <aside class="side">
+      <p class="brand">QuickLunch</p>
+      <nav class="side__nav" aria-label="Secciones del panel">
+        <a class="nav" href="{% url 'reportes:dashboard' %}">Resumen</a>
+        <a class="nav" href="{% url 'reportes:dashboard' %}?vista=pedidos">Pedidos</a>
+        <span class="nav is-active">Auditoría</span>
+      </nav>
+      <div class="side__foot">
+        <p class="muted">Sesión: {{ request.user.username }}</p>
+        <form method="post" action="{% url 'usuarios:logout' %}">
+          {% csrf_token %}
+          <button type="submit" class="btn btn--ghost">Cerrar sesión</button>
+        </form>
+      </div>
+    </aside>
+    <main class="main">
+      <h1>Historial de auditoría</h1>
+      <p class="muted">Últimas 100 operaciones administrativas registradas.</p>
+      <div class="scroll">
+          <table class="tabla-auditoria">
+              <thead>
+                  <tr>
+                      <th>Usuario</th>
+                      <th>Acción</th>
+                      <th>Entidad</th>
+                      <th>Fecha y hora</th>
+                      <th>Detalle</th>
+                  </tr>
+              </thead>
+              <tbody>
+                  {% for registro in historial %}
+                  <tr>
+                      <td>
+                          {{ registro.usuario.username }}
+                      </td>
+                      <td>
+                          <span class="auditoria-accion auditoria-accion--{{ registro.accion }}">
+                              {{ registro.get_accion_display }}
+                          </span>
+                      </td>
+                      <td>
+                          {{ registro.entidad }}
+                      </td>
+                      <td>
+                          {{ registro.fecha_hora|date:'d/m/Y H:i' }}
+                      </td>
+                      <td>
+                          {{ registro.detalle }}
+                      </td>
+                  </tr>
+                  {% empty %}
+                  <tr>
+                      <td colspan="5" class="empty">
+                          Aún no hay operaciones registradas.
+                      </td>
+                  </tr>
+                  {% endfor %}
+              </tbody>
+          </table>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
