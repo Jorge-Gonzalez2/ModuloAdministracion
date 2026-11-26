@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>QuickLunch - Panel administrativo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        // Aplica el tema guardado antes de mostrar la página (evita el parpadeo)
+        (function () {
+            var tema = localStorage.getItem("tema")
+            if (!tema) {
+                tema = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"
+            }
+            document.documentElement.setAttribute("data-bs-theme", tema)
+        })()
+    </script>
+    <script src="script.js" defer></script>
+</head>
+<body onload="iniciar();">
+
+<nav class="navbar navbar-dark bg-dark">
+    <div class="container">
+        <span class="navbar-brand"> QuickLunch - Panel administrativo</span>
+        <button type="button" id="btn-tema" class="btn btn-outline-light btn-sm" onclick="cambiarTema();">🌙 Modo oscuro</button>
+    </div>
+</nav>
+
+<div class="container mt-4">
+
+    <h2>Indicadores</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="kpi"><span>Total de pedidos</span><strong id="kpi-total">0</strong></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi"><span>Confirmados</span><strong id="kpi-confirmados">0</strong></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi"><span>Cancelados</span><strong id="kpi-cancelados">0</strong></div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="kpi"><span>Porciones confirmadas</span><strong id="kpi-porciones">0</strong></div>
+        </div>
+    </div>
+
+    <h2>Filtrar Pedidos</h2>
+    <form id="form-filtros" class="border p-3 rounded mb-4">
+        <div class="row">
+            <div class="col-md-4 mb-2">
+                <label for="fecha">Fecha de servicio</label>
+                <input type="date" id="fecha" class="form-control">
+            </div>
+            <div class="col-md-4 mb-2">
+                <label for="estado">Estado</label>
+                <select id="estado" class="form-control">
+                    <option value="">Todos</option>
+                    <option value="confirmado">Confirmado</option>
+                    <option value="cancelado">Cancelado</option>
+                </select>
+            </div>
+            <div class="col-md-4 mb-2">
+                <label for="trabajador">Trabajador</label>
+                <input type="text" id="trabajador" class="form-control" placeholder="Ej: Ana">
+            </div>
+        </div>
+
+        <input type="button" value="Aplicar filtros" class="btn btn-dark" onclick="filtrarPedidos();">
+        <input type="button" value="Limpiar filtros" class="btn btn-secondary" onclick="limpiarFiltros();">
+        <input type="button" value="Exportar CSV" class="btn btn-outline-dark" onclick="exportarCSV();">
+    </form>
+
+    <h2>Lista de Pedidos</h2>
+    <div class="table-responsive">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>N.º</th>
+                    <th>Trabajador</th>
+                    <th>Fecha de servicio</th>
+                    <th>Productos</th>
+                    <th>Porciones</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody id="tabla-body"></tbody>
+        </table>
+    </div>
+
+</div>
+
+<footer>
+    QuickLunch
+</footer>
+
+</body>
+</html>
