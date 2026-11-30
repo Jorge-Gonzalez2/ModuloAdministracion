@@ -21,11 +21,26 @@
         <a href="{% url 'reportes:auditoria' %}" class="nav">Auditoría</a>
       </nav>
       <div class="side__foot">
-        <p class="muted">Sesión: {{ request.user.username }}</p>
-        <form method="post" action="{% url 'usuarios:logout' %}">
-          {% csrf_token %}
-          <button type="submit" class="btn btn--ghost">Cerrar sesión</button>
-        </form>
+
+          <button type="button"
+                  class="btn btn--ghost"
+                  data-theme-toggle>
+              Cambiar tema
+          </button>
+
+          <p class="muted">
+              Sesión: {{ request.user.username }}
+          </p>
+
+          <form method="post"
+                action="{% url 'usuarios:logout' %}">
+              {% csrf_token %}
+
+              <button type="submit" class="btn btn--ghost">
+                  Cerrar sesión
+              </button>
+          </form>
+
       </div>
     </aside>
 
@@ -117,6 +132,7 @@
       </section>
     </main>
   </div>
+  <script src="{% static 'js/tema.js' %}"></script>
   <script src="{% static 'js/dashboard.js' %}"></script>
 </body>
 </html>

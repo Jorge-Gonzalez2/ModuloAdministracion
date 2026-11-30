@@ -4,10 +4,6 @@ from django.conf import settings
 from django.core.validators import MinValueValidator
 
 
-# ==========================================
-# MODELO PRODUCTO
-# ==========================================
-
 class Producto(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
     precio = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
@@ -28,9 +24,6 @@ class Producto(models.Model):
         return self.nombre
 
 
-# ==========================================
-# MODELO PEDIDO
-# ==========================================
 
 class Pedido(models.Model):
 
@@ -65,9 +58,6 @@ class Pedido(models.Model):
         return f"Pedido #{self.id} - {self.usuario.username}"
 
 
-# ==========================================
-# MODELO DETALLE PEDIDO
-# ==========================================
 
 class DetallePedido(models.Model):
 
@@ -93,9 +83,6 @@ class DetallePedido(models.Model):
         return f"{self.producto.nombre} x{self.cantidad}"
 
 
-# ==========================================
-# MODELO HISTORIAL / AUDITORÍA
-# ==========================================
 
 class Historial(models.Model):
 
@@ -116,3 +103,4 @@ class Historial(models.Model):
 
     def __str__(self):
         return f"{self.usuario.username} - {self.get_accion_display()}"
+    

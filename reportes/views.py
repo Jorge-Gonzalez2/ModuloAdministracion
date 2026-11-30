@@ -12,9 +12,6 @@ from .models import Historial, Pedido
 
 
 def _solo_administracion(request):
-    # En este prototipo, reservamos is_staff para cuentas administrativas.
-    # Si crean cuentas de cocina con is_staff=True, deben cambiar a un grupo
-    # o permiso específico para la administración.
     if not request.user.is_staff:
         raise PermissionDenied("Solo Administración puede consultar reportes.")
 
@@ -80,8 +77,6 @@ def dashboard(request):
         for detalle in p.detalles.all()
     )
 
-    # Conservamos las dos visualizaciones del diseño de Carlos,
-    # pero ahora calculadas desde pedidos persistidos.
     productos = Counter()
     for p in confirmados:
         for detalle in p.detalles.all():

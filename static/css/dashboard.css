@@ -197,3 +197,71 @@
 .tabla-auditoria td:nth-child(4) {
     white-space: nowrap;
 }
+
+/* ==================================
+   MODO CLARO - QUICKLUNCH
+   ================================== */
+
+:root[data-theme="light"] .side {
+    background: #e7f3f1;
+    border-right: 1px solid #c9e3dc;
+}
+
+:root[data-theme="light"] .brand {
+    color: #087f6e;
+    font-weight: 800;
+}
+
+/* Navegación */
+
+:root[data-theme="light"] .nav {
+    color: #395468;
+}
+
+:root[data-theme="light"] .nav:hover {
+    background: #d9eee8;
+    color: #075f53;
+}
+
+:root[data-theme="light"] .nav.is-active {
+    background: #087f6e;
+    color: #ffffff;
+}
+
+/* Tarjetas de indicadores */
+
+:root[data-theme="light"] .kpis div {
+    background: #ffffff;
+    border: 1px solid #d7e5e9;
+    box-shadow: 0 4px 14px rgba(20, 42, 62, 0.07);
+}
+
+:root[data-theme="light"] .kpis dd {
+    color: #142a3e;
+}
+
+/* Gráfico */
+
+:root[data-theme="light"] .bars i {
+    background: #14a58c;
+}
+
+/* Tablas */
+
+:root[data-theme="light"] .tabla-pedidos th,
+:root[data-theme="light"] .tabla-auditoria th {
+    background: #d9eee8;
+    color: #173d39;
+}
+
+:root[data-theme="light"] .tabla-pedidos tbody tr:hover,
+:root[data-theme="light"] .tabla-auditoria tbody tr:hover {
+    background: #edf9f5;
+}
+
+/* Filtros */
+
+:root[data-theme="light"] .filtros {
+    border-color: #c9dfe0;
+    box-shadow: 0 4px 16px rgba(20, 42, 62, 0.05);
+}

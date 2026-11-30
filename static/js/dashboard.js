@@ -17,14 +17,12 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
-    // Cambiar entre las secciones del dashboard.
     botones.forEach((boton) => {
         boton.addEventListener("click", () => {
             activarVista(boton.dataset.vista);
         });
     });
 
-    // Si se aplicaron filtros, mostrar la sección Pedidos.
     const parametros = new URLSearchParams(window.location.search);
 
     const mostrarPedidos = [
