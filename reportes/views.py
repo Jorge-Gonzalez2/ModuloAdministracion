@@ -71,11 +71,7 @@ def dashboard(request):
 
     confirmados = [p for p in pedidos if p.estado == Pedido.Estado.CONFIRMADO]
     cancelados = sum(p.estado == Pedido.Estado.CANCELADO for p in pedidos)
-    porciones = sum(
-        detalle.cantidad
-        for p in confirmados
-        for detalle in p.detalles.all()
-    )
+    porciones = sum(detalle.cantidad for p in confirmados for detalle in p.detalles.all())
 
     productos = Counter()
     for p in confirmados:
@@ -117,7 +113,6 @@ def dashboard(request):
 
 
 def _celda_segura_csv(valor):
-    """Evita fórmulas peligrosas cuando el CSV se abre en una hoja de cálculo."""
     texto = str(valor)
     if texto.lstrip().startswith(("=", "+", "-", "@")):
         return "'" + texto
@@ -134,7 +129,7 @@ def exportar_csv(request):
     filas = _filas_de_pedidos(pedidos)
     respuesta = HttpResponse(content_type="text/csv; charset=utf-8")
     respuesta["Content-Disposition"] = 'attachment; filename="pedidos_quicklunch.csv"'
-    respuesta.write("\ufeff")  # Excel reconoce UTF-8 correctamente.
+    respuesta.write("\ufeff")  #marca BOM de unicode
     escritor = csv.writer(respuesta, delimiter=";")
     escritor.writerow(["N.º", "Trabajador", "Fecha de servicio", "Productos", "Porciones", "Estado"])
     for fila in filas:

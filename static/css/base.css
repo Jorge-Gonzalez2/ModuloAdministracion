@@ -1,11 +1,10 @@
-/* Base: variables, tipografía y componentes compartidos */
 :root {
   --bg: #fafafa;
   --surface: #ffffff;
   --ink: #18181b;
   --muted: #71717a;
   --line: #e7e7ea;
-  --accent: #3f6b5a;      /* verde apagado */
+  --accent: #3f6b5a;      
   --accent-soft: #e8f0ec;
   --danger: #b4443c;
   --radius: 8px;
@@ -78,7 +77,6 @@ th { color: var(--muted); font-weight: 500; font-size: .85rem; }
     color-scheme: light;
 }
 
-/* Tema oscuro seleccionado manualmente */
 :root[data-theme="dark"] {
     --bg: #111113;
     --surface: #18181b;
@@ -91,8 +89,6 @@ th { color: var(--muted); font-weight: 500; font-size: .85rem; }
 
     color-scheme: dark;
 }
-
-/* Botones del modo claro */
 
 :root[data-theme="light"] .btn:not(.btn--ghost) {
     background: #087f6e;

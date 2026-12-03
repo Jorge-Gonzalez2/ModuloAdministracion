@@ -34,7 +34,6 @@
 .tabla-pedidos th, .tabla-pedidos td { text-align: center; padding-left: 16px; padding-right: 16px; }
 
 
-/* Mejoras visuales del resumen */
 
 .kpis {
     gap: 14px;
@@ -54,8 +53,6 @@
     font-weight: 700;
     margin-top: 8px;
 }
-
-/* Mejoras visuales de la tabla */
 
 .tabla-pedidos tbody tr:hover {
     background: var(--accent-soft);
@@ -116,8 +113,6 @@
     overflow: hidden;
 }
 
-/* Encabezados */
-
 .tabla-pedidos th,
 .tabla-auditoria th {
     background: var(--accent-soft);
@@ -126,29 +121,22 @@
     padding: 14px 16px;
 }
 
-/* Filas */
-
 .tabla-pedidos td,
 .tabla-auditoria td {
     padding: 14px 16px;
     transition: background-color 0.15s ease;
 }
 
-/* Resaltar la fila seleccionada */
-
 .tabla-pedidos tbody tr:hover,
 .tabla-auditoria tbody tr:hover {
     background: var(--accent-soft);
 }
-
-/* Evitar borde inferior innecesario */
 
 .tabla-pedidos tbody tr:last-child td,
 .tabla-auditoria tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* Permitir textos largos en los productos */
 
 .tabla-pedidos td:nth-child(4) {
     white-space: normal;
@@ -170,29 +158,21 @@
     white-space: nowrap;
 }
 
-/* Consulta de reportes */
-
 .auditoria-accion--consulta {
     color: #1d4ed8;
     background: #dbeafe;
 }
-
-/* Exportación de CSV */
 
 .auditoria-accion--exportacion {
     color: #146c43;
     background: #d1e7dd;
 }
 
-/* Columna de detalles */
-
 .tabla-auditoria td:last-child {
     white-space: normal;
     min-width: 240px;
     overflow-wrap: anywhere;
 }
-
-/* Fecha y hora sin saltos de línea */
 
 .tabla-auditoria td:nth-child(4) {
     white-space: nowrap;
@@ -212,8 +192,6 @@
     font-weight: 800;
 }
 
-/* Navegación */
-
 :root[data-theme="light"] .nav {
     color: #395468;
 }
@@ -228,8 +206,6 @@
     color: #ffffff;
 }
 
-/* Tarjetas de indicadores */
-
 :root[data-theme="light"] .kpis div {
     background: #ffffff;
     border: 1px solid #d7e5e9;
@@ -240,13 +216,9 @@
     color: #142a3e;
 }
 
-/* Gráfico */
-
 :root[data-theme="light"] .bars i {
     background: #14a58c;
 }
-
-/* Tablas */
 
 :root[data-theme="light"] .tabla-pedidos th,
 :root[data-theme="light"] .tabla-auditoria th {
@@ -258,8 +230,6 @@
 :root[data-theme="light"] .tabla-auditoria tbody tr:hover {
     background: #edf9f5;
 }
-
-/* Filtros */
 
 :root[data-theme="light"] .filtros {
     border-color: #c9dfe0;
