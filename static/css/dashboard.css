@@ -7,7 +7,7 @@
 .layout { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
 
 .side {
-  background: var(--surface); border-right: 1px solid var(--line);
+  background: var(--side-bg); border-right: 1px solid var(--line);
   padding: 28px 18px; display: flex; flex-direction: column; gap: 32px;
 }
 .side__nav { display: flex; flex-direction: column; gap: 4px; }
@@ -28,7 +28,7 @@
   gap: 16px; margin: 28px 0 32px;
 }
 .kpis div {
-  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent);
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--kpi-1);
   border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow);
 }
 .kpis dt { color: var(--muted); font-size: .85rem; font-weight: 500; }
@@ -36,11 +36,12 @@
   margin: 6px 0 0; font-size: 2.3rem; font-weight: 800; letter-spacing: -.03em;
   line-height: 1.1; font-variant-numeric: tabular-nums;
 }
-/* Cada número usa un color con significado: verde = confirmados, rojo = cancelados. */
-.kpis div:nth-child(2) { border-top-color: var(--ok); }
-.kpis div:nth-child(2) dd { color: var(--ok); }
-.kpis div:nth-child(3) { border-top-color: var(--bad); }
-.kpis div:nth-child(3) dd { color: var(--bad); }
+/* Cada tarjeta tiene su color. Verde = confirmados, rojo = cancelados. */
+.kpis div:nth-child(2) { border-top-color: var(--kpi-2); }
+.kpis div:nth-child(2) dd { color: var(--kpi-2); }
+.kpis div:nth-child(3) { border-top-color: var(--kpi-3); }
+.kpis div:nth-child(3) dd { color: var(--kpi-3); }
+.kpis div:nth-child(4) { border-top-color: var(--kpi-4); }
 
 /* ---------- Tarjetas de gráficos ---------- */
 .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
@@ -61,7 +62,7 @@
 .bars span { color: var(--ink); font-weight: 700; font-size: .9rem; }
 .bars i {
   display: block; width: 100%; max-width: 38px; min-height: 4px;
-  background: var(--chart); border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, var(--chart), var(--chart-2)); border-radius: 6px 6px 0 0;
 }
 .bars em { font-style: normal; position: absolute; bottom: -26px; }
 .bars-wrap { padding-bottom: 28px; }

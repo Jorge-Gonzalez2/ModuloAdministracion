@@ -3,117 +3,157 @@
 
    Todos los colores salen de las variables de este bloque.
    Para cambiar la paleta, solo hay que editar estas variables.
+   Tema claro: naranjo cálido. Tema oscuro: azul marino con degradado.
    ========================================================= */
 
 /* Tema claro (valor por defecto) */
 :root {
-  --bg: #fbf7f2;            /* fondo de la página */
-  --surface: #ffffff;       /* tarjetas, menú y tablas */
-  --ink: #241c15;           /* texto principal */
-  --muted: #6f6458;         /* texto secundario */
-  --line: #eadfd2;          /* bordes y separadores */
+    --radius: 10px;           /* esquinas redondeadas de tarjetas y botones */
+    --bg: #fbf7f2;            /* fondo de la página */
+    --bg-grad: none;          /* sin degradado en el tema claro */
+    --surface: #ffffff;       /* tarjetas, menú y tablas */
+    --side-bg: #ffffff;       /* fondo del menú lateral */
+    --ink: #241c15;           /* texto principal */
+    --muted: #6f6458;         /* texto secundario */
+    --line: #eadfd2;          /* bordes y separadores */
 
-  --accent: #c2511c;        /* naranjo: botones y elemento activo (contraste 4.7:1 con blanco) */
-  --accent-strong: #a34014; /* naranjo oscuro: hover */
-  --accent-soft: #fdeadb;   /* fondo suave del acento */
-  --on-accent: #ffffff;     /* texto sobre el acento */
-  --chart: #e8772e;         /* barras del gráfico */
+    --accent: #c2511c;        /* naranjo: botones y elemento activo (contraste 4.7:1 con blanco) */
+    --accent-strong: #a34014; /* naranjo oscuro: hover */
+    --accent-soft: #fdeadb;   /* fondo suave del acento */
+    --on-accent: #ffffff;     /* texto sobre el acento */
+    --chart: #e8772e;         /* barras del gráfico */
+    --chart-2: #d85f1a;
 
-  --ok: #1f7a4d;            /* confirmado */
-  --ok-soft: #dff3e7;
-  --bad: #c0392b;           /* cancelado y errores */
-  --bad-soft: #fbe3df;
-  --info: #1d4ed8;          /* consultas en la auditoría */
-  --info-soft: #dbeafe;
+    --ok: #1f7a4d;            /* confirmado */
+    --ok-soft: #dff3e7;
+    --bad: #c0392b;           /* cancelado y errores */
+    --bad-soft: #fbe3df;
+    --info: #1d4ed8;          /* consultas en la auditoría */
+    --info-soft: #dbeafe;
 
-  --danger: var(--bad);
-  --shadow: 0 4px 14px rgba(36, 28, 21, .07);
-  --radius: 10px;
-  color-scheme: light;
+    --kpi-1: var(--accent);   /* colores de las tarjetas de indicadores */
+    --kpi-2: var(--ok);
+    --kpi-3: var(--bad);
+    --kpi-4: var(--accent);
+
+    --shadow: 0 4px 14px rgba(36, 28, 21, .07);
+    color-scheme: light;
 }
 
 /* Tema oscuro cuando el sistema lo pide y no hay una elección manual */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #17130f;
-    --surface: #211b15;
-    --ink: #f6efe7;
-    --muted: #b3a595;
-    --line: #3a3026;
+      --bg: #0a1124;
+      --bg-grad:
+        radial-gradient(1100px 560px at 8% -8%, rgba(56, 189, 248, .20), transparent 60%),
+        radial-gradient(900px 520px at 100% 0%, rgba(99, 102, 241, .18), transparent 58%),
+        linear-gradient(180deg, #0a1124 0%, #0c1a36 100%);
+      --surface: #111c38;
+      --side-bg: #0b1430;
+      --ink: #e8eefc;
+      --muted: #93a4c4;
+      --line: #243556;
 
-    --accent: #f08a4b;
-    --accent-strong: #f7a06b;
-    --accent-soft: #3a2416;
-    --on-accent: #1b1109;
-    --chart: #f08a4b;
+      --accent: #38bdf8;        /* celeste */
+      --accent-strong: #7dd3fc;
+      --accent-soft: rgba(56, 189, 248, .14);
+      --on-accent: #04121f;
+      --chart: #38bdf8;         /* barras: degradado celeste a azul */
+      --chart-2: #2563eb;
 
-    --ok: #6fcf97;
-    --ok-soft: #1d3a2a;
-    --bad: #f28b82;
-    --bad-soft: #4a2320;
-    --info: #8ab4ff;
-    --info-soft: #1e2d4d;
+      --ok: #34d399;            /* confirmado */
+      --ok-soft: rgba(52, 211, 153, .15);
+      --bad: #fb7185;           /* cancelado */
+      --bad-soft: rgba(251, 113, 133, .16);
+      --info: #a5b4fc;          /* consultas en la auditoría */
+      --info-soft: rgba(129, 140, 248, .20);
 
-    --shadow: 0 4px 14px rgba(0, 0, 0, .35);
-    color-scheme: dark;
+      --kpi-1: #38bdf8;         /* colores de las tarjetas de indicadores */
+      --kpi-2: #34d399;
+      --kpi-3: #fb7185;
+      --kpi-4: #fbbf24;
+
+      --shadow: 0 8px 24px rgba(0, 0, 0, .35);
+      color-scheme: dark;
   }
 }
 
 /* Tema claro elegido con el botón (tema.js) */
 :root[data-theme="light"] {
-  --bg: #fbf7f2;
-  --surface: #ffffff;
-  --ink: #241c15;
-  --muted: #6f6458;
-  --line: #eadfd2;
+    --bg: #fbf7f2;            /* fondo de la página */
+    --bg-grad: none;          /* sin degradado en el tema claro */
+    --surface: #ffffff;       /* tarjetas, menú y tablas */
+    --side-bg: #ffffff;       /* fondo del menú lateral */
+    --ink: #241c15;           /* texto principal */
+    --muted: #6f6458;         /* texto secundario */
+    --line: #eadfd2;          /* bordes y separadores */
 
-  --accent: #c2511c;
-  --accent-strong: #a34014;
-  --accent-soft: #fdeadb;
-  --on-accent: #ffffff;
-  --chart: #e8772e;
+    --accent: #c2511c;        /* naranjo: botones y elemento activo (contraste 4.7:1 con blanco) */
+    --accent-strong: #a34014; /* naranjo oscuro: hover */
+    --accent-soft: #fdeadb;   /* fondo suave del acento */
+    --on-accent: #ffffff;     /* texto sobre el acento */
+    --chart: #e8772e;         /* barras del gráfico */
+    --chart-2: #d85f1a;
 
-  --ok: #1f7a4d;
-  --ok-soft: #dff3e7;
-  --bad: #c0392b;
-  --bad-soft: #fbe3df;
-  --info: #1d4ed8;
-  --info-soft: #dbeafe;
+    --ok: #1f7a4d;            /* confirmado */
+    --ok-soft: #dff3e7;
+    --bad: #c0392b;           /* cancelado y errores */
+    --bad-soft: #fbe3df;
+    --info: #1d4ed8;          /* consultas en la auditoría */
+    --info-soft: #dbeafe;
 
-  --shadow: 0 4px 14px rgba(36, 28, 21, .07);
-  color-scheme: light;
+    --kpi-1: var(--accent);   /* colores de las tarjetas de indicadores */
+    --kpi-2: var(--ok);
+    --kpi-3: var(--bad);
+    --kpi-4: var(--accent);
+
+    --shadow: 0 4px 14px rgba(36, 28, 21, .07);
+    color-scheme: light;
 }
 
 /* Tema oscuro elegido con el botón (tema.js) */
 :root[data-theme="dark"] {
-  --bg: #17130f;
-  --surface: #211b15;
-  --ink: #f6efe7;
-  --muted: #b3a595;
-  --line: #3a3026;
+    --bg: #0a1124;
+    --bg-grad:
+      radial-gradient(1100px 560px at 8% -8%, rgba(56, 189, 248, .20), transparent 60%),
+      radial-gradient(900px 520px at 100% 0%, rgba(99, 102, 241, .18), transparent 58%),
+      linear-gradient(180deg, #0a1124 0%, #0c1a36 100%);
+    --surface: #111c38;
+    --side-bg: #0b1430;
+    --ink: #e8eefc;
+    --muted: #93a4c4;
+    --line: #243556;
 
-  --accent: #f08a4b;
-  --accent-strong: #f7a06b;
-  --accent-soft: #3a2416;
-  --on-accent: #1b1109;
-  --chart: #f08a4b;
+    --accent: #38bdf8;        /* celeste */
+    --accent-strong: #7dd3fc;
+    --accent-soft: rgba(56, 189, 248, .14);
+    --on-accent: #04121f;
+    --chart: #38bdf8;         /* barras: degradado celeste a azul */
+    --chart-2: #2563eb;
 
-  --ok: #6fcf97;
-  --ok-soft: #1d3a2a;
-  --bad: #f28b82;
-  --bad-soft: #4a2320;
-  --info: #8ab4ff;
-  --info-soft: #1e2d4d;
+    --ok: #34d399;            /* confirmado */
+    --ok-soft: rgba(52, 211, 153, .15);
+    --bad: #fb7185;           /* cancelado */
+    --bad-soft: rgba(251, 113, 133, .16);
+    --info: #a5b4fc;          /* consultas en la auditoría */
+    --info-soft: rgba(129, 140, 248, .20);
 
-  --shadow: 0 4px 14px rgba(0, 0, 0, .35);
-  color-scheme: dark;
+    --kpi-1: #38bdf8;         /* colores de las tarjetas de indicadores */
+    --kpi-2: #34d399;
+    --kpi-3: #fb7185;
+    --kpi-4: #fbbf24;
+
+    --shadow: 0 8px 24px rgba(0, 0, 0, .35);
+    color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--bg-grad);
+  background-attachment: fixed;
   color: var(--ink);
   /* Fuentes del sistema: se ven bien y funcionan sin internet. */
   font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
