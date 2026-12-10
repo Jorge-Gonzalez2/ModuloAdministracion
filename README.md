@@ -333,6 +333,7 @@ Cambios de la versión v2.0-EV4 respecto de v1.0-EV3:
 - Los números fijos de `reportes/views.py` pasaron a constantes con nombre (`CANTIDAD_TOP_PRODUCTOS`, `DIAS_EN_GRAFICO`, `ALTO_MAXIMO_BARRA_PX`, `LIMITE_REGISTROS_AUDITORIA`, `PREFIJOS_FORMULA_CSV`).
 - Se agregaron 9 pruebas unitarias y 4 pruebas de integración (de 4 a 17 pruebas).
 - Nuevo diseño del panel: tema claro en naranja cálido y tema oscuro en azul marino con degradado y colores vivos (celeste, verde, rosa, ámbar). Los estados tienen colores fijos (verde = confirmado, rojo = cancelado). Incluye tarjetas con indicadores más grandes, gráfico de barras con color y valores, y un gráfico de dona de confirmados contra cancelados. Todos los colores se definen como variables al inicio de `static/css/base.css`.
+- El menú lateral queda fijo en pantalla (el botón «Cerrar sesión» siempre se ve) y la tabla de pedidos ya no ensancha la página en el celular.
 - La tipografía usa las fuentes del sistema (Segoe UI en Windows), por lo que ya no depende de internet.
 - El dashboard entrega `pct_confirmados` (porcentaje de pedidos confirmados) para el gráfico de dona. No cambió ninguna otra regla del módulo.
 

@@ -4,11 +4,14 @@
    ========================================================= */
 
 /* ---------- Estructura general ---------- */
-.layout { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
+.layout { display: grid; grid-template-columns: 230px minmax(0, 1fr); min-height: 100vh; }
 
+/* El menú queda fijo a la altura de la pantalla: el botón "Cerrar sesión"
+   se ve siempre, aunque la página (pedidos, auditoría) sea larga. */
 .side {
   background: var(--side-bg); border-right: 1px solid var(--line);
   padding: 28px 18px; display: flex; flex-direction: column; gap: 32px;
+  position: sticky; top: 0; height: 100vh; align-self: start; overflow-y: auto;
 }
 .side__nav { display: flex; flex-direction: column; gap: 4px; }
 .nav {
@@ -138,10 +141,12 @@
 
 /* ---------- Pantallas pequeñas ---------- */
 @media (max-width: 720px) {
-  .layout { grid-template-columns: 1fr; }
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  /* En el celular el menú es una barra superior que también queda fija. */
   .side {
     flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px;
     padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line);
+    height: auto; z-index: 20;
   }
   .side__nav { flex-direction: row; }
   .side__foot { margin: 0 0 0 auto; flex-direction: row; align-items: center; }

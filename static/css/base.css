@@ -24,8 +24,8 @@
     --chart: #e8772e;         /* barras del gráfico */
     --chart-2: #d85f1a;
 
-    --ok: #1f7a4d;            /* confirmado */
-    --ok-soft: #dff3e7;
+    --ok: #15803d;            /* confirmado */
+    --ok-soft: #dcfce7;
     --bad: #c0392b;           /* cancelado y errores */
     --bad-soft: #fbe3df;
     --info: #1d4ed8;          /* consultas en la auditoría */
@@ -61,15 +61,15 @@
       --chart: #38bdf8;         /* barras: degradado celeste a azul */
       --chart-2: #2563eb;
 
-      --ok: #34d399;            /* confirmado */
-      --ok-soft: rgba(52, 211, 153, .15);
+      --ok: #4ade80;            /* confirmado */
+      --ok-soft: rgba(74, 222, 128, .15);
       --bad: #fb7185;           /* cancelado */
       --bad-soft: rgba(251, 113, 133, .16);
       --info: #a5b4fc;          /* consultas en la auditoría */
       --info-soft: rgba(129, 140, 248, .20);
 
       --kpi-1: #38bdf8;         /* colores de las tarjetas de indicadores */
-      --kpi-2: #34d399;
+      --kpi-2: #4ade80;
       --kpi-3: #fb7185;
       --kpi-4: #fbbf24;
 
@@ -95,8 +95,8 @@
     --chart: #e8772e;         /* barras del gráfico */
     --chart-2: #d85f1a;
 
-    --ok: #1f7a4d;            /* confirmado */
-    --ok-soft: #dff3e7;
+    --ok: #15803d;            /* confirmado */
+    --ok-soft: #dcfce7;
     --bad: #c0392b;           /* cancelado y errores */
     --bad-soft: #fbe3df;
     --info: #1d4ed8;          /* consultas en la auditoría */
@@ -131,15 +131,15 @@
     --chart: #38bdf8;         /* barras: degradado celeste a azul */
     --chart-2: #2563eb;
 
-    --ok: #34d399;            /* confirmado */
-    --ok-soft: rgba(52, 211, 153, .15);
+    --ok: #4ade80;            /* confirmado */
+    --ok-soft: rgba(74, 222, 128, .15);
     --bad: #fb7185;           /* cancelado */
     --bad-soft: rgba(251, 113, 133, .16);
     --info: #a5b4fc;          /* consultas en la auditoría */
     --info-soft: rgba(129, 140, 248, .20);
 
     --kpi-1: #38bdf8;         /* colores de las tarjetas de indicadores */
-    --kpi-2: #34d399;
+    --kpi-2: #4ade80;
     --kpi-3: #fb7185;
     --kpi-4: #fbbf24;
 
