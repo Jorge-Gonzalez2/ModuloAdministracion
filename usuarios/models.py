@@ -1,3 +1,5 @@
-from django.db import models
+"""Modelos de la app usuarios.
 
-# Create your models here.
+Se usa el modelo de usuario que trae Django (``django.contrib.auth``), por
+lo que esta app no define modelos propios.
+"""

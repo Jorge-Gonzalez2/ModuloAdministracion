@@ -1,3 +1,5 @@
-from django.test import TestCase
+"""Pruebas de la app usuarios.
 
-# Create your tests here.
+No hay pruebas aquí. El acceso por rol se prueba en
+``reportes/test_integracion.py``.
+"""

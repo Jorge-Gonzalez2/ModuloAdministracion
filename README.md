@@ -1,6 +1,6 @@
 # QuickLunch — Administración y Reportabilidad
 
-**Versión de entrega:** v1.0-EV3  
+**Versión de entrega:** v2.0-EV4 (línea base: v1.0-EV3)  
 **Asignatura:** Ingeniería de Software  
 **Carrera:** Analista Programador — INACAP
 
@@ -27,7 +27,7 @@ El módulo incluye:
 - Exportación CSV que respeta los filtros aplicados.
 - Auditoría de consultas y exportaciones.
 - Persistencia mediante MariaDB.
-- Pruebas automatizadas de integración.
+- Pruebas automatizadas unitarias y de integración.
 
 **Alcance:** este módulo no incluye la creación operativa de pedidos, gestión de menús ni preparación de almuerzos. Estas funcionalidades corresponden a otros módulos del sistema QuickLunch.
 
@@ -237,7 +237,8 @@ El acceso a las funciones administrativas requiere una sesión autenticada y el 
 | `reportes/forms.py` | Validación de los filtros |
 | `reportes/views.py` | Consultas, indicadores, CSV y auditoría |
 | `reportes/urls.py` | Rutas del módulo |
-| `reportes/test_integracion.py` | Pruebas automatizadas |
+| `reportes/test_unitarias.py` | Pruebas unitarias (sin base de datos) |
+| `reportes/test_integracion.py` | Pruebas de integración |
 | `templates/` | Plantillas HTML |
 | `static/` | CSS y JavaScript |
 | `QuickLunch_Datos_Masivos_COMPLETO.sql` | Datos ficticios |
@@ -245,30 +246,45 @@ El acceso a las funciones administrativas requiere una sesión autenticada y el 
 
 ## 7. Pruebas automatizadas
 
-El proyecto incluye cuatro pruebas de integración desarrolladas con `django.test.TestCase`.
+El proyecto incluye **15 pruebas automatizadas** con `django.test`:
 
-Para ejecutarlas:
+- **9 unitarias** (`reportes/test_unitarias.py`): prueban funciones y formularios por separado, con casos habituales, límites e inválidos.
+- **6 de integración** (`reportes/test_integracion.py`): recorren las vistas completas con un cliente de prueba.
+
+Para ejecutarlas todas:
 
 ```powershell
+python manage.py test reportes --verbosity 2
+```
+
+O por separado:
+
+```powershell
+python manage.py test reportes.test_unitarias --verbosity 2
 python manage.py test reportes.test_integracion --verbosity 2
 ```
 
-Las pruebas verifican:
+**Pruebas unitarias**
 
-**Prueba 1 — Filtros y porciones:** comprueba que los filtros seleccionen los pedidos correspondientes y que los cancelados no sumen porciones confirmadas.
+- `_celda_segura_csv`: el texto normal no cambia; los valores que empiezan con `=`, `+`, `-` o `@` (también con espacios antes) reciben un apóstrofo.
+- `_solo_administracion`: un usuario `is_staff` continúa; uno sin `is_staff` provoca `PermissionDenied`.
+- `FiltroPedidosForm`: acepta filtros vacíos y válidos; rechaza fecha con otro formato, estado desconocido y trabajador de más de 100 caracteres.
 
-**Prueba 2 — Exportación CSV:** verifica que el archivo exportado respete el filtro y contenga los registros esperados.
+**Pruebas de integración**
 
-**Prueba 3 — Control de acceso:** comprueba que un usuario autenticado sin permisos administrativos reciba HTTP 403 al intentar consultar el dashboard, exportar CSV o revisar auditoría.
-
-**Prueba 4 — Auditoría:** verifica que las consultas y exportaciones generen registros en `Historial`.
+- **Filtros y porciones:** los filtros seleccionan los pedidos correspondientes y los cancelados no suman porciones confirmadas.
+- **Exportación CSV:** el archivo exportado respeta el filtro y contiene los registros esperados.
+- **Control de acceso:** un usuario autenticado sin permisos administrativos recibe HTTP 403 en dashboard, exportación y auditoría.
+- **Auditoría:** las consultas y exportaciones generan registros en `Historial`.
+- **Filtros inválidos:** la exportación responde HTTP 400 y no registra la exportación.
+- **Sin sesión:** el dashboard redirige al inicio de sesión.
 
 Django utiliza una base de datos de prueba independiente durante la ejecución. El usuario de MariaDB debe disponer de permisos suficientes para crearla y eliminarla.
 
 En una ejecución correcta se espera un resultado equivalente a:
 
 ```text
-Ran 4 tests in ...
+Ran 15 tests in ...
 OK
 ```
 
@@ -304,9 +320,18 @@ Todos los datos incluidos para la demostración son ficticios.
 
 ## 10. Entrega académica
 
-La versión correspondiente a la Evaluación Sumativa N.º 3 se identifica como:
+La versión correspondiente a la Evaluación Sumativa N.º 3 se identifica como **v1.0-EV3** y se conserva sin cambios en la etiqueta de Git `v1.0-EV3`.
 
-**v1.0-EV3**
+La versión correspondiente a la Evaluación Sumativa N.º 4 se identifica como:
+
+**v2.0-EV4**
+
+Cambios de la versión v2.0-EV4 respecto de v1.0-EV3:
+
+- Se documentó el código fuente según el manual de documentación de código en Python (convenciones PEP 8 y PEP 257, docstrings estilo Google): docstrings de módulos, clases, funciones y métodos; anotaciones de tipo; contratos con `Args`, `Returns` y `Raises`; y comentarios que explican decisiones.
+- Los números fijos de `reportes/views.py` pasaron a constantes con nombre (`CANTIDAD_TOP_PRODUCTOS`, `DIAS_EN_GRAFICO`, `ALTO_MAXIMO_BARRA_PX`, `LIMITE_REGISTROS_AUDITORIA`, `PREFIJOS_FORMULA_CSV`).
+- Se agregaron 9 pruebas unitarias y 2 pruebas de integración (de 4 a 15 pruebas).
+- El comportamiento de la aplicación no cambió.
 
 La entrega debe incluir el código fuente, migraciones, dependencias, datos de prueba, informe técnico, bitácora de contribuciones y declaración de uso de inteligencia artificial.
 

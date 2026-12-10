@@ -1,3 +1,5 @@
-from django.test import TestCase
+"""Archivo de pruebas por defecto de Django.
 
-# Create your tests here.
+Las pruebas del módulo están en ``test_unitarias.py`` y
+``test_integracion.py``.
+"""

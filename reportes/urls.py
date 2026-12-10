@@ -1,4 +1,7 @@
+"""Rutas del módulo de reportes (se montan bajo ``/reportes/``)."""
+
 from django.urls import path
+
 from . import views
 
 app_name = "reportes"

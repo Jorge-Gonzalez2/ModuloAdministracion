@@ -1,3 +1,5 @@
-from django.shortcuts import render
+"""Vistas de la app usuarios.
 
-# Create your views here.
+Esta app no define vistas propias: el inicio y cierre de sesión usan las
+vistas de Django configuradas en ``usuarios/urls.py``.
+"""
