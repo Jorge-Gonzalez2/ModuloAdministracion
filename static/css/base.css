@@ -1,111 +1,155 @@
+/* =========================================================
+   QuickLunch - estilos base y paleta de colores
+
+   Todos los colores salen de las variables de este bloque.
+   Para cambiar la paleta, solo hay que editar estas variables.
+   ========================================================= */
+
+/* Tema claro (valor por defecto) */
 :root {
-  --bg: #fafafa;
-  --surface: #ffffff;
-  --ink: #18181b;
-  --muted: #71717a;
-  --line: #e7e7ea;
-  --accent: #3f6b5a;      
-  --accent-soft: #e8f0ec;
-  --danger: #b4443c;
-  --radius: 8px;
-  color-scheme: light dark;
+  --bg: #fbf7f2;            /* fondo de la página */
+  --surface: #ffffff;       /* tarjetas, menú y tablas */
+  --ink: #241c15;           /* texto principal */
+  --muted: #6f6458;         /* texto secundario */
+  --line: #eadfd2;          /* bordes y separadores */
+
+  --accent: #c2511c;        /* naranjo: botones y elemento activo (contraste 4.7:1 con blanco) */
+  --accent-strong: #a34014; /* naranjo oscuro: hover */
+  --accent-soft: #fdeadb;   /* fondo suave del acento */
+  --on-accent: #ffffff;     /* texto sobre el acento */
+  --chart: #e8772e;         /* barras del gráfico */
+
+  --ok: #1f7a4d;            /* confirmado */
+  --ok-soft: #dff3e7;
+  --bad: #c0392b;           /* cancelado y errores */
+  --bad-soft: #fbe3df;
+  --info: #1d4ed8;          /* consultas en la auditoría */
+  --info-soft: #dbeafe;
+
+  --danger: var(--bad);
+  --shadow: 0 4px 14px rgba(36, 28, 21, .07);
+  --radius: 10px;
+  color-scheme: light;
 }
+
+/* Tema oscuro cuando el sistema lo pide y no hay una elección manual */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #111113;
-    --surface: #18181b;
-    --ink: #f4f4f5;
-    --muted: #8e8e97;
-    --line: #2a2a2f;
-    --accent: #8fbfa9;
-    --accent-soft: #1f2a25;
-    --danger: #e08a82;
+  :root:not([data-theme="light"]) {
+    --bg: #17130f;
+    --surface: #211b15;
+    --ink: #f6efe7;
+    --muted: #b3a595;
+    --line: #3a3026;
+
+    --accent: #f08a4b;
+    --accent-strong: #f7a06b;
+    --accent-soft: #3a2416;
+    --on-accent: #1b1109;
+    --chart: #f08a4b;
+
+    --ok: #6fcf97;
+    --ok-soft: #1d3a2a;
+    --bad: #f28b82;
+    --bad-soft: #4a2320;
+    --info: #8ab4ff;
+    --info-soft: #1e2d4d;
+
+    --shadow: 0 4px 14px rgba(0, 0, 0, .35);
+    color-scheme: dark;
   }
 }
 
+/* Tema claro elegido con el botón (tema.js) */
+:root[data-theme="light"] {
+  --bg: #fbf7f2;
+  --surface: #ffffff;
+  --ink: #241c15;
+  --muted: #6f6458;
+  --line: #eadfd2;
+
+  --accent: #c2511c;
+  --accent-strong: #a34014;
+  --accent-soft: #fdeadb;
+  --on-accent: #ffffff;
+  --chart: #e8772e;
+
+  --ok: #1f7a4d;
+  --ok-soft: #dff3e7;
+  --bad: #c0392b;
+  --bad-soft: #fbe3df;
+  --info: #1d4ed8;
+  --info-soft: #dbeafe;
+
+  --shadow: 0 4px 14px rgba(36, 28, 21, .07);
+  color-scheme: light;
+}
+
+/* Tema oscuro elegido con el botón (tema.js) */
+:root[data-theme="dark"] {
+  --bg: #17130f;
+  --surface: #211b15;
+  --ink: #f6efe7;
+  --muted: #b3a595;
+  --line: #3a3026;
+
+  --accent: #f08a4b;
+  --accent-strong: #f7a06b;
+  --accent-soft: #3a2416;
+  --on-accent: #1b1109;
+  --chart: #f08a4b;
+
+  --ok: #6fcf97;
+  --ok-soft: #1d3a2a;
+  --bad: #f28b82;
+  --bad-soft: #4a2320;
+  --info: #8ab4ff;
+  --info-soft: #1e2d4d;
+
+  --shadow: 0 4px 14px rgba(0, 0, 0, .35);
+  color-scheme: dark;
+}
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   background: var(--bg);
   color: var(--ink);
-  font-family: "Manrope", "Helvetica Neue", Arial, sans-serif;
+  /* Fuentes del sistema: se ven bien y funcionan sin internet. */
+  font-family: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
   font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }
-h1 { font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; margin: 0 0 4px; }
-h2 { font-size: 1rem; font-weight: 600; margin: 0 0 16px; }
+
+h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; margin: 0 0 4px; }
+h2 { font-size: 1.05rem; font-weight: 650; margin: 0 0 16px; }
 .muted { color: var(--muted); margin: 0; }
-.brand { font-weight: 700; letter-spacing: -.02em; margin: 0; font-size: 1.1rem; }
+.brand { font-weight: 800; letter-spacing: -.02em; margin: 0; font-size: 1.25rem; color: var(--accent); }
 
 button { font: inherit; cursor: pointer; }
-input {
+
+input,
+select {
   width: 100%; font: inherit; color: var(--ink);
   padding: 10px 12px; background: var(--surface);
   border: 1px solid var(--line); border-radius: var(--radius);
 }
-input:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
 label { display: block; font-size: .85rem; color: var(--muted); margin: 18px 0 6px; }
 
 .btn {
-  background: var(--ink); color: var(--bg);
-  border: 1px solid var(--ink); border-radius: var(--radius);
+  background: var(--accent); color: var(--on-accent);
+  border: 1px solid var(--accent); border-radius: var(--radius);
   padding: 10px 16px; font-weight: 600;
 }
-.btn--ghost { background: transparent; color: var(--ink); border-color: var(--line); }
-.btn:hover { opacity: .88; }
+.btn:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+.btn--ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.btn--ghost:hover { background: var(--accent-soft); border-color: var(--accent); }
 
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 11px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
 th { color: var(--muted); font-weight: 500; font-size: .85rem; }
-.num { text-align: right; }
-
-/* Tema claro seleccionado manualmente */
-:root[data-theme="light"] {
-    --bg: #f1f6f9;
-    --surface: #ffffff;
-
-    --ink: #142a3e;
-    --muted: #557084;
-    --line: #d7e5e9;
-
-    --accent: #087f6e;
-    --accent-soft: #d9f4ed;
-
-    --danger: #c52f3f;
-
-    color-scheme: light;
-}
-
-:root[data-theme="dark"] {
-    --bg: #111113;
-    --surface: #18181b;
-    --ink: #f4f4f5;
-    --muted: #a1a1aa;
-    --line: #2a2a2f;
-    --accent: #8fbfa9;
-    --accent-soft: #1f2a25;
-    --danger: #e08a82;
-
-    color-scheme: dark;
-}
-
-:root[data-theme="light"] .btn:not(.btn--ghost) {
-    background: #087f6e;
-    color: #ffffff;
-    border-color: #087f6e;
-}
-
-:root[data-theme="light"] .btn:not(.btn--ghost):hover {
-    background: #066456;
-}
-
-:root[data-theme="light"] .btn--ghost {
-    background: #ffffff;
-    color: #142a3e;
-    border-color: #c9dfe0;
-}
-
-:root[data-theme="light"] .btn--ghost:hover {
-    background: #e8f5f1;
-}
+.num { text-align: right; font-variant-numeric: tabular-nums; }

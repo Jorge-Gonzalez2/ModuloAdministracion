@@ -1,237 +1,152 @@
-.layout { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+/* =========================================================
+   QuickLunch - panel administrativo
+   Los colores vienen de las variables definidas en base.css.
+   ========================================================= */
+
+/* ---------- Estructura general ---------- */
+.layout { display: grid; grid-template-columns: 230px 1fr; min-height: 100vh; }
 
 .side {
   background: var(--surface); border-right: 1px solid var(--line);
-  padding: 28px 20px; display: flex; flex-direction: column; gap: 32px;
+  padding: 28px 18px; display: flex; flex-direction: column; gap: 32px;
 }
-.side__nav { display: flex; flex-direction: column; gap: 2px; }
+.side__nav { display: flex; flex-direction: column; gap: 4px; }
 .nav {
-  background: none; border: 0; text-align: left; color: var(--muted);
-  padding: 8px 10px; border-radius: 6px;
+  display: block; background: none; border: 0; text-align: left; color: var(--muted);
+  padding: 10px 12px; border-radius: 8px; text-decoration: none; font-size: inherit; font-weight: 500;
 }
-.nav:hover { color: var(--ink); }
-.nav.is-active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav:hover { background: var(--accent-soft); color: var(--accent); }
+.nav.is-active { background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .side__foot { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
 
-.main { padding: 40px; max-width: 980px; width: 100%; }
+.main { padding: 40px; max-width: 1100px; width: 100%; }
 .vista[hidden] { display: none; }
 
-.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); margin: 32px 0 40px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
-.kpis div { padding: 20px 20px 20px 0; }
-.kpis div + div { padding-left: 20px; border-left: 1px solid var(--line); }
-.kpis dt { color: var(--muted); font-size: .85rem; }
-.kpis dd { margin: 4px 0 0; font-size: 1.6rem; font-weight: 600; letter-spacing: -.02em; }
-.kpis small { display: block; font-size: .8rem; font-weight: 500; color: var(--accent); }
-
-.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 48px; }
-
-.bars { display: flex; align-items: flex-end; gap: 12px; height: 200px; }
-.bars div { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); }
-.bars i { display: block; width: 100%; max-width: 28px; background: var(--line); border-radius: 4px 4px 0 0; }
-.bars em { font-style: normal; }
-
-.scroll { overflow-x: auto; margin-top: 24px; }
-.tabla-pedidos th, .tabla-pedidos td { text-align: center; padding-left: 16px; padding-right: 16px; }
-
-
-
+/* ---------- Indicadores (tarjetas de números) ---------- */
 .kpis {
-    gap: 14px;
-    border: none;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 16px; margin: 28px 0 32px;
 }
-
-.kpis div,
-.kpis div + div {
-    background: var(--surface);
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
+.kpis div {
+  background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--accent);
+  border-radius: var(--radius); padding: 18px 20px; box-shadow: var(--shadow);
 }
-
+.kpis dt { color: var(--muted); font-size: .85rem; font-weight: 500; }
 .kpis dd {
-    font-size: 1.9rem;
-    font-weight: 700;
-    margin-top: 8px;
+  margin: 6px 0 0; font-size: 2.3rem; font-weight: 800; letter-spacing: -.03em;
+  line-height: 1.1; font-variant-numeric: tabular-nums;
+}
+/* Cada número usa un color con significado: verde = confirmados, rojo = cancelados. */
+.kpis div:nth-child(2) { border-top-color: var(--ok); }
+.kpis div:nth-child(2) dd { color: var(--ok); }
+.kpis div:nth-child(3) { border-top-color: var(--bad); }
+.kpis div:nth-child(3) dd { color: var(--bad); }
+
+/* ---------- Tarjetas de gráficos ---------- */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 22px; box-shadow: var(--shadow); min-width: 0;
 }
 
-.tabla-pedidos tbody tr:hover {
-    background: var(--accent-soft);
+/* Gráfico de barras: el alto de cada barra lo calcula la vista (en píxeles). */
+.bars {
+  display: flex; align-items: flex-end; gap: 10px; height: 200px;
+  border-bottom: 2px solid var(--line);
 }
-
-.tabla-pedidos th {
-    font-weight: 600;
+.bars div {
+  flex: 1; display: flex; flex-direction: column; justify-content: flex-end; align-items: center;
+  gap: 6px; font-size: .8rem; color: var(--muted); position: relative;
 }
-
-.tabla-pedidos td {
-    padding-top: 14px;
-    padding-bottom: 14px;
+.bars span { color: var(--ink); font-weight: 700; font-size: .9rem; }
+.bars i {
+  display: block; width: 100%; max-width: 38px; min-height: 4px;
+  background: var(--chart); border-radius: 6px 6px 0 0;
 }
+.bars em { font-style: normal; position: absolute; bottom: -26px; }
+.bars-wrap { padding-bottom: 28px; }
 
+/* Gráfico de dona: confirmados contra cancelados. --pct lo entrega la vista. */
+.dona-wrap { display: flex; align-items: center; gap: 26px; flex-wrap: wrap; }
+.dona {
+  --pct: 0%;
+  position: relative; width: 150px; height: 150px; border-radius: 50%; flex: none;
+  background: conic-gradient(var(--ok) 0 var(--pct), var(--bad) var(--pct) 100%);
+  display: grid; place-items: center;
+}
+.dona::before {
+  content: ""; position: absolute; inset: 24px; border-radius: 50%; background: var(--surface);
+}
+.dona span { position: relative; font-size: 1.7rem; font-weight: 800; letter-spacing: -.02em; }
+.leyenda { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.leyenda li { display: flex; align-items: center; gap: 10px; color: var(--muted); }
+.leyenda b { color: var(--ink); font-size: 1.1rem; margin-left: 4px; font-variant-numeric: tabular-nums; }
+.punto { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
+.punto--ok { background: var(--ok); }
+.punto--bad { background: var(--bad); }
+
+/* ---------- Tablas ---------- */
+.scroll { overflow-x: auto; margin-top: 24px; }
+.scroll table { min-width: 650px; }
+
+.tabla-pedidos,
+.tabla-auditoria {
+  background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+  border-collapse: separate; border-spacing: 0; overflow: hidden; box-shadow: var(--shadow);
+}
+.tabla-pedidos th,
+.tabla-auditoria th {
+  background: var(--accent-soft); color: var(--ink); font-weight: 600; padding: 14px 16px;
+}
+.tabla-pedidos th, .tabla-pedidos td { text-align: center; }
+.tabla-pedidos td,
+.tabla-auditoria td { padding: 14px 16px; transition: background-color .15s ease; }
+.tabla-pedidos tbody tr:hover,
+.tabla-auditoria tbody tr:hover { background: var(--accent-soft); }
+.tabla-pedidos tbody tr:last-child td,
+.tabla-auditoria tbody tr:last-child td { border-bottom: none; }
+.tabla-pedidos td:nth-child(4) { white-space: normal; min-width: 180px; overflow-wrap: anywhere; }
+
+.empty { text-align: center; color: var(--muted); padding: 26px !important; }
+
+/* Estados de un pedido */
+.estado { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 600; }
+.estado--confirmado { color: var(--ok); background: var(--ok-soft); }
+.estado--cancelado { color: var(--bad); background: var(--bad-soft); }
+
+/* ---------- Filtros ---------- */
+.filtros {
+  margin-top: 22px; border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 20px; background: var(--surface); box-shadow: var(--shadow);
+}
+.filtros__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.filtros label { margin: 0 0 6px; }
+.filtros__acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+.filtros__acciones .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+.form-error { color: var(--bad); margin: 10px 0 0; }
+
+/* ---------- Auditoría ---------- */
+.auditoria-accion {
+  display: inline-block; padding: 5px 11px; border-radius: 999px;
+  font-size: .8rem; font-weight: 600; white-space: nowrap;
+}
+.auditoria-accion--consulta { color: var(--info); background: var(--info-soft); }
+.auditoria-accion--exportacion { color: var(--ok); background: var(--ok-soft); }
+.tabla-auditoria td:last-child { white-space: normal; min-width: 240px; overflow-wrap: anywhere; }
+.tabla-auditoria td:nth-child(4) { white-space: nowrap; }
+
+/* ---------- Pantallas pequeñas ---------- */
 @media (max-width: 720px) {
   .layout { grid-template-columns: 1fr; }
-  .side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+  .side {
+    flex-direction: row; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 14px 16px; border-right: 0; border-bottom: 1px solid var(--line);
+  }
   .side__nav { flex-direction: row; }
   .side__foot { margin: 0 0 0 auto; flex-direction: row; align-items: center; }
   .side__foot .muted { display: none; }
   .main { padding: 24px 18px; }
-  .kpis div + div { border-left: 0; padding-left: 0; }
-}
-
-.nav { display: block; text-decoration: none; font-size: inherit; }
-.filtros { margin-top: 22px; border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; background: var(--surface); }
-.filtros__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.filtros label { margin: 0 0 6px; }
-.filtros input, .filtros select { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--surface); font: inherit; }
-.filtros__acciones { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
-.filtros__acciones .btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
-.form-error { color: var(--danger); margin: 10px 0 0; }
-.estado { display: inline-block; border-radius: 999px; padding: 3px 10px; font-size: .8rem; font-weight: 600; }
-.estado--confirmado { color: #146c43; background: #d1e7dd; }
-.estado--cancelado { color: #b02a37; background: #f8d7da; }
-.empty { text-align: center; color: var(--muted); padding: 26px !important; }
-.scroll { overflow-x: auto; }
-.scroll table { min-width: 650px; }
-@media (max-width: 720px) {
   .filtros__grid { grid-template-columns: 1fr; }
   .filtros { padding: 14px; }
   .filtros__acciones .btn { flex: 1 1 100%; }
-}
-
-
-
-/* =========================================
-   MEJORAS DE TABLAS - QUICKLUNCH
-   ========================================= */
-
-.tabla-pedidos,
-.tabla-auditoria {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: var(--radius);
-    border-collapse: separate;
-    border-spacing: 0;
-    overflow: hidden;
-}
-
-.tabla-pedidos th,
-.tabla-auditoria th {
-    background: var(--accent-soft);
-    color: var(--ink);
-    font-weight: 600;
-    padding: 14px 16px;
-}
-
-.tabla-pedidos td,
-.tabla-auditoria td {
-    padding: 14px 16px;
-    transition: background-color 0.15s ease;
-}
-
-.tabla-pedidos tbody tr:hover,
-.tabla-auditoria tbody tr:hover {
-    background: var(--accent-soft);
-}
-
-.tabla-pedidos tbody tr:last-child td,
-.tabla-auditoria tbody tr:last-child td {
-    border-bottom: none;
-}
-
-
-.tabla-pedidos td:nth-child(4) {
-    white-space: normal;
-    min-width: 180px;
-    overflow-wrap: anywhere;
-}
-
-
-/* =========================================
-   AUDITORÍA - ESTILOS VISUALES
-   ========================================= */
-
-.auditoria-accion {
-    display: inline-block;
-    padding: 5px 11px;
-    border-radius: 999px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    white-space: nowrap;
-}
-
-.auditoria-accion--consulta {
-    color: #1d4ed8;
-    background: #dbeafe;
-}
-
-.auditoria-accion--exportacion {
-    color: #146c43;
-    background: #d1e7dd;
-}
-
-.tabla-auditoria td:last-child {
-    white-space: normal;
-    min-width: 240px;
-    overflow-wrap: anywhere;
-}
-
-.tabla-auditoria td:nth-child(4) {
-    white-space: nowrap;
-}
-
-/* ==================================
-   MODO CLARO - QUICKLUNCH
-   ================================== */
-
-:root[data-theme="light"] .side {
-    background: #e7f3f1;
-    border-right: 1px solid #c9e3dc;
-}
-
-:root[data-theme="light"] .brand {
-    color: #087f6e;
-    font-weight: 800;
-}
-
-:root[data-theme="light"] .nav {
-    color: #395468;
-}
-
-:root[data-theme="light"] .nav:hover {
-    background: #d9eee8;
-    color: #075f53;
-}
-
-:root[data-theme="light"] .nav.is-active {
-    background: #087f6e;
-    color: #ffffff;
-}
-
-:root[data-theme="light"] .kpis div {
-    background: #ffffff;
-    border: 1px solid #d7e5e9;
-    box-shadow: 0 4px 14px rgba(20, 42, 62, 0.07);
-}
-
-:root[data-theme="light"] .kpis dd {
-    color: #142a3e;
-}
-
-:root[data-theme="light"] .bars i {
-    background: #14a58c;
-}
-
-:root[data-theme="light"] .tabla-pedidos th,
-:root[data-theme="light"] .tabla-auditoria th {
-    background: #d9eee8;
-    color: #173d39;
-}
-
-:root[data-theme="light"] .tabla-pedidos tbody tr:hover,
-:root[data-theme="light"] .tabla-auditoria tbody tr:hover {
-    background: #edf9f5;
-}
-
-:root[data-theme="light"] .filtros {
-    border-color: #c9dfe0;
-    box-shadow: 0 4px 16px rgba(20, 42, 62, 0.05);
 }

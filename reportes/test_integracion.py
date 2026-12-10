@@ -50,6 +50,20 @@ class ReportabilidadTests(TestCase):
         self.assertContains(response, "Ana Pérez")
         self.assertNotContains(response, "Luis Ramírez")
 
+    def test_porcentaje_de_confirmados_para_la_dona(self) -> None:
+        """Con un pedido confirmado y uno cancelado, el porcentaje es 50."""
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("reportes:dashboard"), {"fecha": "2026-11-24"})
+        self.assertEqual(response.context["indicadores"]["total"], 2)
+        self.assertEqual(response.context["indicadores"]["pct_confirmados"], 50)
+
+    def test_porcentaje_sin_pedidos_es_cero(self) -> None:
+        """Si ningún pedido cumple el filtro, el porcentaje es 0 (sin dividir por cero)."""
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("reportes:dashboard"), {"fecha": "2000-01-01"})
+        self.assertEqual(response.context["indicadores"]["total"], 0)
+        self.assertEqual(response.context["indicadores"]["pct_confirmados"], 0)
+
     def test_csv_respeta_filtros_y_coincide_con_tabla(self) -> None:
         """El CSV filtrado trae el encabezado y solo el pedido de Ana."""
         self.client.force_login(self.admin)

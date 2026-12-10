@@ -136,8 +136,9 @@ def dashboard(request: HttpRequest) -> HttpResponse:
     """Muestra el panel de pedidos con filtros, indicadores y gráfico.
 
     Los indicadores de porciones y el ranking de productos consideran solo
-    pedidos confirmados. El gráfico cuenta los pedidos de cualquier estado
-    que cumplan los filtros.
+    pedidos confirmados. El gráfico de barras cuenta los pedidos de cualquier
+    estado que cumplan los filtros. ``pct_confirmados`` es el porcentaje
+    (entero, de 0 a 100) de pedidos confirmados y alimenta el gráfico de dona.
 
     Args:
         request: Petición HTTP. Los filtros llegan en ``request.GET``.
@@ -182,6 +183,10 @@ def dashboard(request: HttpRequest) -> HttpResponse:
         for fecha, cantidad in ultimos_dias
     ]
 
+    # Porcentaje entero para el gráfico de dona. Sin pedidos vale 0 (la
+    # plantilla muestra un aviso en vez del gráfico).
+    pct_confirmados = round(len(confirmados) / len(filas) * 100) if filas else 0
+
     Historial.objects.create(
         usuario=request.user,
         entidad="Pedido",
@@ -197,6 +202,7 @@ def dashboard(request: HttpRequest) -> HttpResponse:
             "confirmados": len(confirmados),
             "cancelados": cancelados,
             "porciones": porciones,
+            "pct_confirmados": pct_confirmados,
         },
         "top_productos": top_productos,
         "grafico": grafico,

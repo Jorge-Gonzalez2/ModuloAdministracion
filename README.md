@@ -23,7 +23,7 @@ El módulo incluye:
 - Control de acceso administrativo mediante `is_staff`.
 - Panel con indicadores de pedidos totales, confirmados, cancelados y porciones confirmadas.
 - Filtros por fecha de servicio, estado y trabajador.
-- Visualización de productos más solicitados y pedidos por día.
+- Visualización de productos más solicitados, pedidos por día y proporción de confirmados contra cancelados.
 - Exportación CSV que respeta los filtros aplicados.
 - Auditoría de consultas y exportaciones.
 - Persistencia mediante MariaDB.
@@ -240,16 +240,16 @@ El acceso a las funciones administrativas requiere una sesión autenticada y el 
 | `reportes/test_unitarias.py` | Pruebas unitarias (sin base de datos) |
 | `reportes/test_integracion.py` | Pruebas de integración |
 | `templates/` | Plantillas HTML |
-| `static/` | CSS y JavaScript |
+| `static/` | CSS (paleta en `base.css`) y JavaScript |
 | `QuickLunch_Datos_Masivos_COMPLETO.sql` | Datos ficticios |
 | `requirements.txt` | Dependencias Python |
 
 ## 7. Pruebas automatizadas
 
-El proyecto incluye **15 pruebas automatizadas** con `django.test`:
+El proyecto incluye **17 pruebas automatizadas** con `django.test`:
 
 - **9 unitarias** (`reportes/test_unitarias.py`): prueban funciones y formularios por separado, con casos habituales, límites e inválidos.
-- **6 de integración** (`reportes/test_integracion.py`): recorren las vistas completas con un cliente de prueba.
+- **8 de integración** (`reportes/test_integracion.py`): recorren las vistas completas con un cliente de prueba.
 
 Para ejecutarlas todas:
 
@@ -278,13 +278,14 @@ python manage.py test reportes.test_integracion --verbosity 2
 - **Auditoría:** las consultas y exportaciones generan registros en `Historial`.
 - **Filtros inválidos:** la exportación responde HTTP 400 y no registra la exportación.
 - **Sin sesión:** el dashboard redirige al inicio de sesión.
+- **Porcentaje de confirmados:** vale 50 con un pedido confirmado y uno cancelado, y 0 cuando no hay pedidos (sin dividir por cero).
 
 Django utiliza una base de datos de prueba independiente durante la ejecución. El usuario de MariaDB debe disponer de permisos suficientes para crearla y eliminarla.
 
 En una ejecución correcta se espera un resultado equivalente a:
 
 ```text
-Ran 15 tests in ...
+Ran 17 tests in ...
 OK
 ```
 
@@ -330,8 +331,10 @@ Cambios de la versión v2.0-EV4 respecto de v1.0-EV3:
 
 - Se documentó el código fuente según el manual de documentación de código en Python (convenciones PEP 8 y PEP 257, docstrings estilo Google): docstrings de módulos, clases, funciones y métodos; anotaciones de tipo; contratos con `Args`, `Returns` y `Raises`; y comentarios que explican decisiones.
 - Los números fijos de `reportes/views.py` pasaron a constantes con nombre (`CANTIDAD_TOP_PRODUCTOS`, `DIAS_EN_GRAFICO`, `ALTO_MAXIMO_BARRA_PX`, `LIMITE_REGISTROS_AUDITORIA`, `PREFIJOS_FORMULA_CSV`).
-- Se agregaron 9 pruebas unitarias y 2 pruebas de integración (de 4 a 15 pruebas).
-- El comportamiento de la aplicación no cambió.
+- Se agregaron 9 pruebas unitarias y 4 pruebas de integración (de 4 a 17 pruebas).
+- Nuevo diseño del panel: paleta naranja cálido con colores fijos para estados (verde = confirmado, rojo = cancelado), tarjetas con indicadores más grandes, gráfico de barras con color y valores, y un gráfico de dona de confirmados contra cancelados. Funciona en modo claro y oscuro. Todos los colores se definen como variables al inicio de `static/css/base.css`.
+- La tipografía usa las fuentes del sistema (Segoe UI en Windows), por lo que ya no depende de internet.
+- El dashboard entrega `pct_confirmados` (porcentaje de pedidos confirmados) para el gráfico de dona. No cambió ninguna otra regla del módulo.
 
 La entrega debe incluir el código fuente, migraciones, dependencias, datos de prueba, informe técnico, bitácora de contribuciones y declaración de uso de inteligencia artificial.
 

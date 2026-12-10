@@ -5,9 +5,6 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Panel administrativo - QuickLunch</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap">
   <link rel="stylesheet" href="{% static 'css/base.css' %}">
   <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
 </head>
@@ -56,19 +53,38 @@
         </dl>
 
         <div class="cols">
-          <section>
+          <section class="card">
             <h2>Pedidos por día</h2>
             {% if grafico %}
-              <div class="bars" id="grafico">
-                {% for punto in grafico %}
-                  <div><span>{{ punto.total }}</span><i style="height: {{ punto.alto }}px"></i><em>{{ punto.fecha|date:'d/m' }}</em></div>
-                {% endfor %}
+              <div class="bars-wrap">
+                <div class="bars" id="grafico">
+                  {% for punto in grafico %}
+                    <div><span>{{ punto.total }}</span><i style="height: {{ punto.alto }}px"></i><em>{{ punto.fecha|date:'d/m' }}</em></div>
+                  {% endfor %}
+                </div>
               </div>
             {% else %}
               <p class="muted">No hay pedidos para graficar.</p>
             {% endif %}
           </section>
-          <section>
+          <section class="card">
+            <h2>Confirmados vs cancelados</h2>
+            {% if indicadores.total %}
+              <div class="dona-wrap">
+                <div class="dona" style="--pct: {{ indicadores.pct_confirmados }}%" role="img"
+                     aria-label="{{ indicadores.pct_confirmados }}% de los pedidos están confirmados">
+                  <span>{{ indicadores.pct_confirmados }}%</span>
+                </div>
+                <ul class="leyenda">
+                  <li><i class="punto punto--ok"></i>Confirmados <b>{{ indicadores.confirmados }}</b></li>
+                  <li><i class="punto punto--bad"></i>Cancelados <b>{{ indicadores.cancelados }}</b></li>
+                </ul>
+              </div>
+            {% else %}
+              <p class="muted">No hay pedidos para graficar.</p>
+            {% endif %}
+          </section>
+          <section class="card">
             <h2>Productos más solicitados (confirmados)</h2>
             <table>
               <thead><tr><th>Producto</th><th class="num">Porciones</th></tr></thead>
