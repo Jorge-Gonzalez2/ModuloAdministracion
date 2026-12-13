@@ -239,17 +239,18 @@ El acceso a las funciones administrativas requiere una sesión autenticada y el 
 | `reportes/urls.py` | Rutas del módulo |
 | `reportes/test_unitarias.py` | Pruebas unitarias (sin base de datos) |
 | `reportes/test_integracion.py` | Pruebas de integración |
-| `templates/` | Plantillas HTML |
-| `static/` | CSS (paleta en `base.css`) y JavaScript |
+| `templates/reportes/base_panel.html` | Plantilla común: menú con íconos y barra superior |
+| `templates/` | Plantillas HTML (dashboard y auditoría extienden la base) |
+| `static/` | CSS (paleta en `base.css`) y JavaScript (`graficos.js` dibuja los gráficos) |
 | `QuickLunch_Datos_Masivos_COMPLETO.sql` | Datos ficticios |
 | `requirements.txt` | Dependencias Python |
 
 ## 7. Pruebas automatizadas
 
-El proyecto incluye **17 pruebas automatizadas** con `django.test`:
+El proyecto incluye **21 pruebas automatizadas** con `django.test`:
 
 - **9 unitarias** (`reportes/test_unitarias.py`): prueban funciones y formularios por separado, con casos habituales, límites e inválidos.
-- **8 de integración** (`reportes/test_integracion.py`): recorren las vistas completas con un cliente de prueba.
+- **12 de integración** (`reportes/test_integracion.py`): recorren las vistas completas con un cliente de prueba.
 
 Para ejecutarlas todas:
 
@@ -278,6 +279,8 @@ python manage.py test reportes.test_integracion --verbosity 2
 - **Auditoría:** las consultas y exportaciones generan registros en `Historial`.
 - **Filtros inválidos:** la exportación responde HTTP 400 y no registra la exportación.
 - **Sin sesión:** el dashboard redirige al inicio de sesión.
+- **Datos por día del gráfico:** un día con un pedido confirmado y uno cancelado se resume bien; sin porciones confirmadas la barra mide 0 (sin dividir por cero).
+- **Productos y actividad:** el producto más pedido vale 100 en `pct`, y la actividad reciente muestra solo lo anterior a la consulta actual.
 - **Porcentaje de confirmados:** vale 50 con un pedido confirmado y uno cancelado, y 0 cuando no hay pedidos (sin dividir por cero).
 
 Django utiliza una base de datos de prueba independiente durante la ejecución. El usuario de MariaDB debe disponer de permisos suficientes para crearla y eliminarla.
@@ -285,7 +288,7 @@ Django utiliza una base de datos de prueba independiente durante la ejecución. 
 En una ejecución correcta se espera un resultado equivalente a:
 
 ```text
-Ran 17 tests in ...
+Ran 21 tests in ...
 OK
 ```
 
@@ -331,8 +334,10 @@ Cambios de la versión v2.0-EV4 respecto de v1.0-EV3:
 
 - Se documentó el código fuente según el manual de documentación de código en Python (convenciones PEP 8 y PEP 257, docstrings estilo Google): docstrings de módulos, clases, funciones y métodos; anotaciones de tipo; contratos con `Args`, `Returns` y `Raises`; y comentarios que explican decisiones.
 - Los números fijos de `reportes/views.py` pasaron a constantes con nombre (`CANTIDAD_TOP_PRODUCTOS`, `DIAS_EN_GRAFICO`, `ALTO_MAXIMO_BARRA_PX`, `LIMITE_REGISTROS_AUDITORIA`, `PREFIJOS_FORMULA_CSV`).
-- Se agregaron 9 pruebas unitarias y 4 pruebas de integración (de 4 a 17 pruebas).
-- Nuevo diseño del panel: tema claro en naranja cálido y tema oscuro en azul marino con degradado y colores vivos (celeste, verde, rosa, ámbar). Los estados tienen colores fijos (verde = confirmado, rojo = cancelado). Incluye tarjetas con indicadores más grandes, gráfico de barras con color y valores, y un gráfico de dona de confirmados contra cancelados. Todos los colores se definen como variables al inicio de `static/css/base.css`.
+- Se agregaron 9 pruebas unitarias y 4 pruebas de integración (de 4 a 21 pruebas).
+- Nuevo diseño del panel (estilo de analítica oscura con turquesa): menú lateral con íconos, barra superior con el usuario, tarjetas de indicadores con íconos y mini gráficos, gráfico de líneas de pedidos confirmados y cancelados por día, barras de porciones por día, ranking de productos con barras, dona de confirmados contra cancelados y tarjeta de actividad reciente. Funciona en tema claro y oscuro; todos los colores se definen como variables al inicio de `static/css/base.css`.
+- Las pantallas comparten la plantilla `base_panel.html` (menú y barra superior), y los gráficos se dibujan con JavaScript propio, sin librerías externas.
+- El dashboard entrega datos nuevos para el diseño: resumen por día (`grafico`), `pct_cancelados`, `pct` de cada producto del ranking y `actividad`.
 - El menú lateral queda fijo en pantalla (el botón «Cerrar sesión» siempre se ve) y la tabla de pedidos ya no ensancha la página en el celular.
 - La tipografía usa las fuentes del sistema (Segoe UI en Windows), por lo que ya no depende de internet.
 - El dashboard entrega `pct_confirmados` (porcentaje de pedidos confirmados) para el gráfico de dona. No cambió ninguna otra regla del módulo.

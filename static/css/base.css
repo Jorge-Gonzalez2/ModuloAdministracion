@@ -3,75 +3,76 @@
 
    Todos los colores salen de las variables de este bloque.
    Para cambiar la paleta, solo hay que editar estas variables.
-   Tema claro: naranjo cálido. Tema oscuro: azul marino con degradado.
+   Tema claro y tema oscuro usan la misma familia turquesa y azul.
    ========================================================= */
 
 /* Tema claro (valor por defecto) */
 :root {
-    --radius: 10px;           /* esquinas redondeadas de tarjetas y botones */
-    --bg: #fbf7f2;            /* fondo de la página */
+    --radius: 12px;           /* esquinas redondeadas de tarjetas y botones */
+    --bg: #f1f5f9;            /* fondo de la página */
     --bg-grad: none;          /* sin degradado en el tema claro */
-    --surface: #ffffff;       /* tarjetas, menú y tablas */
+    --surface: #ffffff;       /* tarjetas y tablas */
     --side-bg: #ffffff;       /* fondo del menú lateral */
-    --ink: #241c15;           /* texto principal */
-    --muted: #6f6458;         /* texto secundario */
-    --line: #eadfd2;          /* bordes y separadores */
+    --ink: #0f172a;           /* texto principal */
+    --muted: #55657a;         /* texto secundario */
+    --line: #e2e8f0;          /* bordes y separadores */
 
-    --accent: #c2511c;        /* naranjo: botones y elemento activo (contraste 4.7:1 con blanco) */
-    --accent-strong: #a34014; /* naranjo oscuro: hover */
-    --accent-soft: #fdeadb;   /* fondo suave del acento */
+    --accent: #0f766e;        /* turquesa: botones y elemento activo (contraste 5.5:1 con blanco) */
+    --accent-strong: #115e59; /* turquesa oscuro: hover */
+    --accent-soft: #e0f5f2;   /* fondo suave del acento */
     --on-accent: #ffffff;     /* texto sobre el acento */
-    --chart: #e8772e;         /* barras del gráfico */
-    --chart-2: #d85f1a;
+    --chart: #14b8a6;         /* barras: degradado turquesa */
+    --chart-2: #0f766e;
 
     --ok: #15803d;            /* confirmado */
     --ok-soft: #dcfce7;
-    --bad: #c0392b;           /* cancelado y errores */
-    --bad-soft: #fbe3df;
-    --info: #1d4ed8;          /* consultas en la auditoría */
+    --bad: #dc2626;           /* cancelado y errores */
+    --bad-soft: #fee2e2;
+    --info: #2563eb;          /* consultas en la auditoría */
     --info-soft: #dbeafe;
 
     --kpi-1: var(--accent);   /* colores de las tarjetas de indicadores */
     --kpi-2: var(--ok);
     --kpi-3: var(--bad);
-    --kpi-4: var(--accent);
+    --kpi-4: var(--info);
 
-    --shadow: 0 4px 14px rgba(36, 28, 21, .07);
+    --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 6px 18px rgba(15, 23, 42, .06);
     color-scheme: light;
 }
 
 /* Tema oscuro cuando el sistema lo pide y no hay una elección manual */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-      --bg: #0a1124;
+      --radius: 12px;
+      --bg: #080e1a;
       --bg-grad:
-        radial-gradient(1100px 560px at 8% -8%, rgba(56, 189, 248, .20), transparent 60%),
-        radial-gradient(900px 520px at 100% 0%, rgba(99, 102, 241, .18), transparent 58%),
-        linear-gradient(180deg, #0a1124 0%, #0c1a36 100%);
-      --surface: #111c38;
-      --side-bg: #0b1430;
-      --ink: #e8eefc;
-      --muted: #93a4c4;
-      --line: #243556;
+        radial-gradient(1000px 520px at 10% -10%, rgba(20, 184, 166, .16), transparent 60%),
+        radial-gradient(900px 500px at 100% 0%, rgba(59, 130, 246, .14), transparent 58%),
+        linear-gradient(180deg, #080e1a 0%, #0a1322 100%);
+      --surface: #0f1829;
+      --side-bg: #0a111f;
+      --ink: #e6edf7;
+      --muted: #8a9bb5;
+      --line: #1d2b44;
 
-      --accent: #38bdf8;        /* celeste */
-      --accent-strong: #7dd3fc;
-      --accent-soft: rgba(56, 189, 248, .14);
-      --on-accent: #04121f;
-      --chart: #38bdf8;         /* barras: degradado celeste a azul */
-      --chart-2: #2563eb;
+      --accent: #2dd4bf;        /* turquesa */
+      --accent-strong: #5eead4;
+      --accent-soft: rgba(45, 212, 191, .11);
+      --on-accent: #03201c;
+      --chart: #2dd4bf;         /* barras: degradado turquesa a azul */
+      --chart-2: #3b82f6;
 
       --ok: #4ade80;            /* confirmado */
       --ok-soft: rgba(74, 222, 128, .15);
-      --bad: #fb7185;           /* cancelado */
-      --bad-soft: rgba(251, 113, 133, .16);
-      --info: #a5b4fc;          /* consultas en la auditoría */
-      --info-soft: rgba(129, 140, 248, .20);
+      --bad: #f87171;           /* cancelado */
+      --bad-soft: rgba(248, 113, 113, .16);
+      --info: #60a5fa;          /* consultas en la auditoría */
+      --info-soft: rgba(96, 165, 250, .17);
 
-      --kpi-1: #38bdf8;         /* colores de las tarjetas de indicadores */
+      --kpi-1: #2dd4bf;         /* colores de las tarjetas de indicadores */
       --kpi-2: #4ade80;
-      --kpi-3: #fb7185;
-      --kpi-4: #fbbf24;
+      --kpi-3: #f87171;
+      --kpi-4: #60a5fa;
 
       --shadow: 0 8px 24px rgba(0, 0, 0, .35);
       color-scheme: dark;
@@ -80,68 +81,70 @@
 
 /* Tema claro elegido con el botón (tema.js) */
 :root[data-theme="light"] {
-    --bg: #fbf7f2;            /* fondo de la página */
+    --radius: 12px;           /* esquinas redondeadas de tarjetas y botones */
+    --bg: #f1f5f9;            /* fondo de la página */
     --bg-grad: none;          /* sin degradado en el tema claro */
-    --surface: #ffffff;       /* tarjetas, menú y tablas */
+    --surface: #ffffff;       /* tarjetas y tablas */
     --side-bg: #ffffff;       /* fondo del menú lateral */
-    --ink: #241c15;           /* texto principal */
-    --muted: #6f6458;         /* texto secundario */
-    --line: #eadfd2;          /* bordes y separadores */
+    --ink: #0f172a;           /* texto principal */
+    --muted: #55657a;         /* texto secundario */
+    --line: #e2e8f0;          /* bordes y separadores */
 
-    --accent: #c2511c;        /* naranjo: botones y elemento activo (contraste 4.7:1 con blanco) */
-    --accent-strong: #a34014; /* naranjo oscuro: hover */
-    --accent-soft: #fdeadb;   /* fondo suave del acento */
+    --accent: #0f766e;        /* turquesa: botones y elemento activo (contraste 5.5:1 con blanco) */
+    --accent-strong: #115e59; /* turquesa oscuro: hover */
+    --accent-soft: #e0f5f2;   /* fondo suave del acento */
     --on-accent: #ffffff;     /* texto sobre el acento */
-    --chart: #e8772e;         /* barras del gráfico */
-    --chart-2: #d85f1a;
+    --chart: #14b8a6;         /* barras: degradado turquesa */
+    --chart-2: #0f766e;
 
     --ok: #15803d;            /* confirmado */
     --ok-soft: #dcfce7;
-    --bad: #c0392b;           /* cancelado y errores */
-    --bad-soft: #fbe3df;
-    --info: #1d4ed8;          /* consultas en la auditoría */
+    --bad: #dc2626;           /* cancelado y errores */
+    --bad-soft: #fee2e2;
+    --info: #2563eb;          /* consultas en la auditoría */
     --info-soft: #dbeafe;
 
     --kpi-1: var(--accent);   /* colores de las tarjetas de indicadores */
     --kpi-2: var(--ok);
     --kpi-3: var(--bad);
-    --kpi-4: var(--accent);
+    --kpi-4: var(--info);
 
-    --shadow: 0 4px 14px rgba(36, 28, 21, .07);
+    --shadow: 0 1px 2px rgba(15, 23, 42, .05), 0 6px 18px rgba(15, 23, 42, .06);
     color-scheme: light;
 }
 
 /* Tema oscuro elegido con el botón (tema.js) */
 :root[data-theme="dark"] {
-    --bg: #0a1124;
+    --radius: 12px;
+    --bg: #080e1a;
     --bg-grad:
-      radial-gradient(1100px 560px at 8% -8%, rgba(56, 189, 248, .20), transparent 60%),
-      radial-gradient(900px 520px at 100% 0%, rgba(99, 102, 241, .18), transparent 58%),
-      linear-gradient(180deg, #0a1124 0%, #0c1a36 100%);
-    --surface: #111c38;
-    --side-bg: #0b1430;
-    --ink: #e8eefc;
-    --muted: #93a4c4;
-    --line: #243556;
+      radial-gradient(1000px 520px at 10% -10%, rgba(20, 184, 166, .16), transparent 60%),
+      radial-gradient(900px 500px at 100% 0%, rgba(59, 130, 246, .14), transparent 58%),
+      linear-gradient(180deg, #080e1a 0%, #0a1322 100%);
+    --surface: #0f1829;
+    --side-bg: #0a111f;
+    --ink: #e6edf7;
+    --muted: #8a9bb5;
+    --line: #1d2b44;
 
-    --accent: #38bdf8;        /* celeste */
-    --accent-strong: #7dd3fc;
-    --accent-soft: rgba(56, 189, 248, .14);
-    --on-accent: #04121f;
-    --chart: #38bdf8;         /* barras: degradado celeste a azul */
-    --chart-2: #2563eb;
+    --accent: #2dd4bf;        /* turquesa */
+    --accent-strong: #5eead4;
+    --accent-soft: rgba(45, 212, 191, .11);
+    --on-accent: #03201c;
+    --chart: #2dd4bf;         /* barras: degradado turquesa a azul */
+    --chart-2: #3b82f6;
 
     --ok: #4ade80;            /* confirmado */
     --ok-soft: rgba(74, 222, 128, .15);
-    --bad: #fb7185;           /* cancelado */
-    --bad-soft: rgba(251, 113, 133, .16);
-    --info: #a5b4fc;          /* consultas en la auditoría */
-    --info-soft: rgba(129, 140, 248, .20);
+    --bad: #f87171;           /* cancelado */
+    --bad-soft: rgba(248, 113, 113, .16);
+    --info: #60a5fa;          /* consultas en la auditoría */
+    --info-soft: rgba(96, 165, 250, .17);
 
-    --kpi-1: #38bdf8;         /* colores de las tarjetas de indicadores */
+    --kpi-1: #2dd4bf;         /* colores de las tarjetas de indicadores */
     --kpi-2: #4ade80;
-    --kpi-3: #fb7185;
-    --kpi-4: #fbbf24;
+    --kpi-3: #f87171;
+    --kpi-4: #60a5fa;
 
     --shadow: 0 8px 24px rgba(0, 0, 0, .35);
     color-scheme: dark;
@@ -162,10 +165,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -.02em; margin: 0 0 4px; }
-h2 { font-size: 1.05rem; font-weight: 650; margin: 0 0 16px; }
+h1 { font-size: 1.6rem; font-weight: 700; letter-spacing: -.02em; margin: 0 0 2px; line-height: 1.2; }
+h2 { font-size: 1.05rem; font-weight: 650; margin: 0; }
 .muted { color: var(--muted); margin: 0; }
-.brand { font-weight: 800; letter-spacing: -.02em; margin: 0; font-size: 1.25rem; color: var(--accent); }
+.brand { font-weight: 800; letter-spacing: -.02em; margin: 0; font-size: 1.2rem; line-height: 1.2; }
 
 button { font: inherit; cursor: pointer; }
 
@@ -181,7 +184,8 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 label { display: block; font-size: .85rem; color: var(--muted); margin: 18px 0 6px; }
 
 .btn {
-  background: var(--accent); color: var(--on-accent);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--accent); color: var(--on-accent); text-decoration: none;
   border: 1px solid var(--accent); border-radius: var(--radius);
   padding: 10px 16px; font-weight: 600;
 }

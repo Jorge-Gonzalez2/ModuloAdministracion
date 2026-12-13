@@ -15,6 +15,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from .models import DetallePedido, Historial, Pedido, Producto
+from .views import ALTO_MAXIMO_BARRA_PX
 
 
 class ReportabilidadTests(TestCase):
@@ -63,6 +64,47 @@ class ReportabilidadTests(TestCase):
         response = self.client.get(reverse("reportes:dashboard"), {"fecha": "2000-01-01"})
         self.assertEqual(response.context["indicadores"]["total"], 0)
         self.assertEqual(response.context["indicadores"]["pct_confirmados"], 0)
+
+    def test_grafico_diario_separa_estados_y_porciones(self) -> None:
+        """Un día con un pedido confirmado y uno cancelado se resume bien."""
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("reportes:dashboard"), {"fecha": "2026-11-24"})
+        grafico = response.context["grafico"]
+        self.assertEqual(len(grafico), 1)
+        dia = grafico[0]
+        self.assertEqual(dia["fecha"], date(2026, 11, 24))
+        self.assertEqual(
+            (dia["total"], dia["confirmados"], dia["cancelados"], dia["porciones"]),
+            (2, 1, 1, 3),
+        )
+        # Es el único día, así que su barra mide el alto máximo.
+        self.assertEqual(dia["alto"], ALTO_MAXIMO_BARRA_PX)
+
+    def test_grafico_solo_cancelados_no_divide_por_cero(self) -> None:
+        """Si no hay porciones confirmadas, la barra mide 0 y no hay error."""
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("reportes:dashboard"), {"estado": "cancelado"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.context["grafico"][0]["porciones"], 0)
+        self.assertEqual(response.context["grafico"][0]["alto"], 0)
+        self.assertEqual(response.context["indicadores"]["pct_cancelados"], 100)
+
+    def test_top_productos_incluye_porcentaje_de_barra(self) -> None:
+        """El producto más pedido de los confirmados vale 100 en ``pct``."""
+        self.client.force_login(self.admin)
+        response = self.client.get(reverse("reportes:dashboard"))
+        self.assertEqual(
+            response.context["top_productos"],
+            [{"nombre": "Pollo", "total": 3, "pct": 100}],
+        )
+
+    def test_actividad_reciente_muestra_solo_lo_anterior(self) -> None:
+        """La primera consulta no ve actividad; la segunda ve la primera."""
+        self.client.force_login(self.admin)
+        primera = self.client.get(reverse("reportes:dashboard"))
+        self.assertEqual(primera.context["actividad"], [])
+        segunda = self.client.get(reverse("reportes:dashboard"))
+        self.assertEqual(len(segunda.context["actividad"]), 1)
 
     def test_csv_respeta_filtros_y_coincide_con_tabla(self) -> None:
         """El CSV filtrado trae el encabezado y solo el pedido de Ana."""

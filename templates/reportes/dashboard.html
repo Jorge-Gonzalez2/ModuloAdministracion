@@ -1,154 +1,229 @@
+{% extends "reportes/base_panel.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="es">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Panel administrativo - QuickLunch</title>
-  <link rel="stylesheet" href="{% static 'css/base.css' %}">
-  <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
-</head>
-<body>
-  <div class="layout">
-    <aside class="side">
-      <p class="brand">QuickLunch</p>
-      <nav class="side__nav" aria-label="Secciones del panel">
-        <button type="button" class="nav is-active" data-vista="resumen" aria-pressed="true">Resumen</button>
-        <button type="button" class="nav" data-vista="pedidos" aria-pressed="false">Pedidos</button>
-        <a href="{% url 'reportes:auditoria' %}" class="nav">Auditoría</a>
-      </nav>
-      <div class="side__foot">
 
-          <button type="button"
-                  class="btn btn--ghost"
-                  data-theme-toggle>
-              Cambiar tema
-          </button>
+{% block titulo_pagina %}Panel principal{% endblock %}
 
-          <p class="muted">
-              Sesión: {{ request.user.username }}
-          </p>
+{% block nav %}
+  <button type="button" class="nav is-active" data-vista="resumen" aria-pressed="true">
+    <svg class="icono" aria-hidden="true"><use href="#i-panel"></use></svg><span>Panel principal</span>
+  </button>
+  <button type="button" class="nav" data-vista="pedidos" aria-pressed="false">
+    <svg class="icono" aria-hidden="true"><use href="#i-pedidos"></use></svg><span>Pedidos</span>
+  </button>
+  <a href="{% url 'reportes:auditoria' %}" class="nav">
+    <svg class="icono" aria-hidden="true"><use href="#i-escudo"></use></svg><span>Auditoría</span>
+  </a>
+{% endblock %}
 
-          <form method="post"
-                action="{% url 'usuarios:logout' %}">
-              {% csrf_token %}
+{# El título cambia según la vista activa (lo controla dashboard.js). #}
+{% block titulo %}
+  <span data-vista-texto="resumen">Panel principal</span>
+  <span data-vista-texto="pedidos" hidden>Pedidos</span>
+{% endblock %}
 
-              <button type="submit" class="btn btn--ghost">
-                  Cerrar sesión
-              </button>
-          </form>
+{% block subtitulo %}
+  <span data-vista-texto="resumen">Resumen de los pedidos de almuerzo registrados</span>
+  <span data-vista-texto="pedidos" hidden>Consulta, filtra y exporta los registros almacenados</span>
+{% endblock %}
 
-      </div>
-    </aside>
-
-    <main class="main">
-      <section id="vista-resumen" class="vista">
-        <h1>Resumen</h1>
-        <p class="muted">Indicadores calculados desde los pedidos registrados en MariaDB.</p>
-        <dl class="kpis">
-          <div><dt>Total de pedidos</dt><dd>{{ indicadores.total }}</dd></div>
-          <div><dt>Confirmados</dt><dd>{{ indicadores.confirmados }}</dd></div>
-          <div><dt>Cancelados</dt><dd>{{ indicadores.cancelados }}</dd></div>
-          <div><dt>Porciones confirmadas</dt><dd>{{ indicadores.porciones }}</dd></div>
-        </dl>
-
-        <div class="cols">
-          <section class="card">
-            <h2>Pedidos por día</h2>
-            {% if grafico %}
-              <div class="bars-wrap">
-                <div class="bars" id="grafico">
-                  {% for punto in grafico %}
-                    <div><span>{{ punto.total }}</span><i style="height: {{ punto.alto }}px"></i><em>{{ punto.fecha|date:'d/m' }}</em></div>
-                  {% endfor %}
-                </div>
-              </div>
-            {% else %}
-              <p class="muted">No hay pedidos para graficar.</p>
-            {% endif %}
-          </section>
-          <section class="card">
-            <h2>Confirmados vs cancelados</h2>
-            {% if indicadores.total %}
-              <div class="dona-wrap">
-                <div class="dona" style="--pct: {{ indicadores.pct_confirmados }}%" role="img"
-                     aria-label="{{ indicadores.pct_confirmados }}% de los pedidos están confirmados">
-                  <span>{{ indicadores.pct_confirmados }}%</span>
-                </div>
-                <ul class="leyenda">
-                  <li><i class="punto punto--ok"></i>Confirmados <b>{{ indicadores.confirmados }}</b></li>
-                  <li><i class="punto punto--bad"></i>Cancelados <b>{{ indicadores.cancelados }}</b></li>
-                </ul>
-              </div>
-            {% else %}
-              <p class="muted">No hay pedidos para graficar.</p>
-            {% endif %}
-          </section>
-          <section class="card">
-            <h2>Productos más solicitados (confirmados)</h2>
-            <table>
-              <thead><tr><th>Producto</th><th class="num">Porciones</th></tr></thead>
-              <tbody>
-                {% for producto in top_productos %}
-                  <tr><td>{{ producto.nombre }}</td><td class="num">{{ producto.total }}</td></tr>
-                {% empty %}
-                  <tr><td colspan="2">No hay productos confirmados.</td></tr>
-                {% endfor %}
-              </tbody>
-            </table>
-          </section>
-        </div>
-      </section>
-
-      <section id="vista-pedidos" class="vista" hidden>
-        <h1>Pedidos</h1>
-        <p class="muted">Consulta, filtra y exporta los registros almacenados.</p>
-
-        <form method="get" action="{% url 'reportes:dashboard' %}" class="filtros" id="form-filtros">
-          <input type="hidden" name="vista" value="pedidos">
-          <div class="filtros__grid">
-            <div><label for="{{ formulario.fecha.id_for_label }}">Fecha de servicio</label>{{ formulario.fecha }}</div>
-            <div><label for="{{ formulario.estado.id_for_label }}">Estado</label>{{ formulario.estado }}</div>
-            <div><label for="{{ formulario.trabajador.id_for_label }}">Trabajador</label>{{ formulario.trabajador }}</div>
-          </div>
-          {% if formulario.errors %}
-            <p class="form-error" role="alert">Hay filtros inválidos. Revisa la fecha, el estado y el trabajador.</p>
-          {% endif %}
-          <div class="filtros__acciones">
-            <button type="submit" class="btn">Aplicar filtros</button>
-            <a class="btn btn--ghost" href="{% url 'reportes:dashboard' %}?vista=pedidos">Limpiar filtros</a>
-            <a class="btn btn--ghost" href="{% url 'reportes:exportar_csv' %}?{{ request.GET.urlencode }}">Exportar CSV</a>
-          </div>
-        </form>
-        <p class="muted">
-            Mostrando {{ filas|length }} pedido(s).
-        </p>
-        <div class="scroll">
-          <table class="tabla-pedidos">
-            <thead>
-              <tr><th>N.º</th><th>Trabajador</th><th>Fecha de servicio</th><th>Productos</th><th>Porciones</th><th>Estado</th></tr>
-            </thead>
-            <tbody>
-              {% for fila in filas %}
-                <tr>
-                  <td>{{ fila.id }}</td>
-                  <td>{{ fila.trabajador }}</td>
-                  <td>{{ fila.fecha|date:'d/m/Y' }}</td>
-                  <td>{{ fila.productos }}</td>
-                  <td>{{ fila.porciones }}</td>
-                  <td><span class="estado estado--{{ fila.estado }}">{{ fila.estado_texto }}</span></td>
-                </tr>
-              {% empty %}
-                <tr><td colspan="6" class="empty">No se encontraron pedidos con estos filtros.</td></tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
-        
-      </section>
-    </main>
+{% block acciones %}
+  <div class="chip" title="Fecha de servicio filtrada">
+    <svg class="icono" aria-hidden="true"><use href="#i-calendario"></use></svg>
+    {% if formulario.cleaned_data.fecha %}{{ formulario.cleaned_data.fecha|date:"d/m/Y" }}{% else %}Todas las fechas{% endif %}
   </div>
-  <script src="{% static 'js/tema.js' %}"></script>
+{% endblock %}
+
+{% block contenido %}
+  <section id="vista-resumen" class="vista">
+
+    <div class="kpis">
+      <article class="kpi" style="--c: var(--kpi-1)">
+        <span class="kpi__icono"><svg class="icono" aria-hidden="true"><use href="#i-pedidos"></use></svg></span>
+        <div class="kpi__texto">
+          <p class="kpi__label">Total de pedidos</p>
+          <div class="kpi__fila">
+            <p class="kpi__valor">{{ indicadores.total }}</p>
+            <svg class="spark" data-serie="total" viewBox="0 0 64 28" aria-hidden="true"></svg>
+          </div>
+          <p class="kpi__sub">con los filtros aplicados</p>
+        </div>
+      </article>
+      <article class="kpi" style="--c: var(--kpi-2)">
+        <span class="kpi__icono"><svg class="icono" aria-hidden="true"><use href="#i-check"></use></svg></span>
+        <div class="kpi__texto">
+          <p class="kpi__label">Confirmados</p>
+          <div class="kpi__fila">
+            <p class="kpi__valor">{{ indicadores.confirmados }}</p>
+            <svg class="spark" data-serie="confirmados" viewBox="0 0 64 28" aria-hidden="true"></svg>
+          </div>
+          <p class="kpi__sub">{{ indicadores.pct_confirmados }}% del total</p>
+        </div>
+      </article>
+      <article class="kpi" style="--c: var(--kpi-3)">
+        <span class="kpi__icono"><svg class="icono" aria-hidden="true"><use href="#i-x"></use></svg></span>
+        <div class="kpi__texto">
+          <p class="kpi__label">Cancelados</p>
+          <div class="kpi__fila">
+            <p class="kpi__valor">{{ indicadores.cancelados }}</p>
+            <svg class="spark" data-serie="cancelados" viewBox="0 0 64 28" aria-hidden="true"></svg>
+          </div>
+          <p class="kpi__sub">{{ indicadores.pct_cancelados }}% del total</p>
+        </div>
+      </article>
+      <article class="kpi" style="--c: var(--kpi-4)">
+        <span class="kpi__icono"><svg class="icono" aria-hidden="true"><use href="#i-bolsa"></use></svg></span>
+        <div class="kpi__texto">
+          <p class="kpi__label">Porciones confirmadas</p>
+          <div class="kpi__fila">
+            <p class="kpi__valor">{{ indicadores.porciones }}</p>
+            <svg class="spark" data-serie="porciones" viewBox="0 0 64 28" aria-hidden="true"></svg>
+          </div>
+          <p class="kpi__sub">solo pedidos confirmados</p>
+        </div>
+      </article>
+    </div>
+
+    <div class="rejilla">
+      <section class="card card--ancha">
+        <div class="card__cab">
+          <h2>Pedidos por día</h2>
+          <ul class="leyenda-h" aria-label="Leyenda">
+            <li><i class="punto punto--ok"></i>Confirmados</li>
+            <li><i class="punto punto--bad"></i>Cancelados</li>
+          </ul>
+        </div>
+        {% if grafico %}
+          <div class="linea" id="grafico-lineas" role="img"
+               aria-label="Gráfico de líneas con los pedidos confirmados y cancelados de cada día"></div>
+          <noscript><p class="muted">Activa JavaScript para ver este gráfico.</p></noscript>
+        {% else %}
+          <p class="muted">No hay pedidos para graficar.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card__cab"><h2>Porciones por día</h2></div>
+        {% if grafico %}
+          <div class="bars-wrap">
+            <div class="bars" id="grafico">
+              {% for punto in grafico %}
+                <div><span>{{ punto.porciones }}</span><i style="height: {{ punto.alto }}px"></i><em>{{ punto.fecha|date:'d/m' }}</em></div>
+              {% endfor %}
+            </div>
+          </div>
+        {% else %}
+          <p class="muted">No hay pedidos para graficar.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card__cab"><h2>Productos más solicitados</h2></div>
+        {% if top_productos %}
+          <ul class="ranking">
+            {% for producto in top_productos %}
+              <li>
+                <span>{{ producto.nombre }}</span>
+                <b>{{ producto.total }}</b>
+                <span class="barra" style="--w: {{ producto.pct }}%"><i></i></span>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">No hay productos confirmados.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card__cab"><h2>Confirmados vs cancelados</h2></div>
+        {% if indicadores.total %}
+          <div class="dona-wrap">
+            <div class="dona" style="--pct: {{ indicadores.pct_confirmados }}%" role="img"
+                 aria-label="{{ indicadores.pct_confirmados }}% de los pedidos están confirmados">
+              <span>{{ indicadores.pct_confirmados }}%</span>
+            </div>
+            <ul class="leyenda">
+              <li><i class="punto punto--ok"></i>Confirmados <b>{{ indicadores.confirmados }}</b></li>
+              <li><i class="punto punto--bad"></i>Cancelados <b>{{ indicadores.cancelados }}</b></li>
+            </ul>
+          </div>
+        {% else %}
+          <p class="muted">No hay pedidos para graficar.</p>
+        {% endif %}
+      </section>
+
+      <section class="card">
+        <div class="card__cab">
+          <h2>Actividad reciente</h2>
+          <a class="enlace" href="{% url 'reportes:auditoria' %}">Ver todo</a>
+        </div>
+        {% if actividad %}
+          <ul class="actividad">
+            {% for registro in actividad %}
+              <li>
+                <i class="punto punto--{% if registro.accion == 'exportacion' %}ok{% else %}info{% endif %}"></i>
+                <span>
+                  <b>{{ registro.usuario.username }}</b>
+                  <small>{{ registro.get_accion_display }}</small>
+                </span>
+                <time datetime="{{ registro.fecha_hora|date:'c' }}">{{ registro.fecha_hora|date:'d/m H:i' }}</time>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">Aún no hay actividad anterior.</p>
+        {% endif %}
+      </section>
+    </div>
+  </section>
+
+  <section id="vista-pedidos" class="vista" hidden>
+    <form method="get" action="{% url 'reportes:dashboard' %}" class="filtros" id="form-filtros">
+      <input type="hidden" name="vista" value="pedidos">
+      <div class="filtros__grid">
+        <div><label for="{{ formulario.fecha.id_for_label }}">Fecha de servicio</label>{{ formulario.fecha }}</div>
+        <div><label for="{{ formulario.estado.id_for_label }}">Estado</label>{{ formulario.estado }}</div>
+        <div><label for="{{ formulario.trabajador.id_for_label }}">Trabajador</label>{{ formulario.trabajador }}</div>
+      </div>
+      {% if formulario.errors %}
+        <p class="form-error" role="alert">Hay filtros inválidos. Revisa la fecha, el estado y el trabajador.</p>
+      {% endif %}
+      <div class="filtros__acciones">
+        <button type="submit" class="btn">Aplicar filtros</button>
+        <a class="btn btn--ghost" href="{% url 'reportes:dashboard' %}?vista=pedidos">Limpiar filtros</a>
+        <a class="btn btn--ghost btn--derecha" href="{% url 'reportes:exportar_csv' %}?{{ request.GET.urlencode }}">
+          <svg class="icono" aria-hidden="true"><use href="#i-descarga"></use></svg>Exportar CSV
+        </a>
+      </div>
+    </form>
+
+    <p class="muted conteo">Mostrando {{ filas|length }} pedido(s).</p>
+    <div class="scroll">
+      <table class="tabla-pedidos">
+        <thead>
+          <tr><th>N.º</th><th>Trabajador</th><th>Fecha de servicio</th><th>Productos</th><th>Porciones</th><th>Estado</th></tr>
+        </thead>
+        <tbody>
+          {% for fila in filas %}
+            <tr>
+              <td>{{ fila.id }}</td>
+              <td>{{ fila.trabajador }}</td>
+              <td>{{ fila.fecha|date:'d/m/Y' }}</td>
+              <td>{{ fila.productos }}</td>
+              <td>{{ fila.porciones }}</td>
+              <td><span class="estado estado--{{ fila.estado }}">{{ fila.estado_texto }}</span></td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="empty">No se encontraron pedidos con estos filtros.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endblock %}
+
+{% block scripts %}
+  {# Datos del gráfico para graficos.js (no se muestran en pantalla). #}
+  {{ grafico|json_script:"datos-grafico" }}
+  <script src="{% static 'js/graficos.js' %}"></script>
   <script src="{% static 'js/dashboard.js' %}"></script>
-</body>
-</html>
+{% endblock %}

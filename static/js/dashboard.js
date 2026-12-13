@@ -15,6 +15,11 @@ document.addEventListener("DOMContentLoaded", () => {
         vistas.forEach((vista) => {
             vista.hidden = vista.id !== `vista-${nombre}`;
         });
+
+        // El título y el subtítulo de la barra superior dependen de la vista.
+        document.querySelectorAll("[data-vista-texto]").forEach((texto) => {
+            texto.hidden = texto.dataset.vistaTexto !== nombre;
+        });
     }
 
     botones.forEach((boton) => {

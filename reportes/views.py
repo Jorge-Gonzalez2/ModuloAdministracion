@@ -13,6 +13,7 @@ modelo ``Historial``.
 
 import csv
 from collections import Counter
+from datetime import date
 from typing import Any
 
 from django.contrib.auth.decorators import login_required
@@ -30,11 +31,14 @@ CANTIDAD_TOP_PRODUCTOS = 5
 # Cantidad máxima de días que muestra el gráfico de pedidos por día.
 DIAS_EN_GRAFICO = 7
 
-# Alto en píxeles de la barra más alta del gráfico (el contenedor mide 200 px).
-ALTO_MAXIMO_BARRA_PX = 130
+# Alto en píxeles de la barra más alta del gráfico (el contenedor mide 220 px).
+ALTO_MAXIMO_BARRA_PX = 180
 
 # Cantidad máxima de registros que muestra la pantalla de auditoría.
 LIMITE_REGISTROS_AUDITORIA = 100
+
+# Cantidad de registros en la tarjeta "Actividad reciente" del dashboard.
+CANTIDAD_ACTIVIDAD_RECIENTE = 5
 
 # Símbolos con los que Excel interpreta una celda como fórmula.
 PREFIJOS_FORMULA_CSV = ("=", "+", "-", "@")
@@ -136,9 +140,14 @@ def dashboard(request: HttpRequest) -> HttpResponse:
     """Muestra el panel de pedidos con filtros, indicadores y gráfico.
 
     Los indicadores de porciones y el ranking de productos consideran solo
-    pedidos confirmados. El gráfico de barras cuenta los pedidos de cualquier
-    estado que cumplan los filtros. ``pct_confirmados`` es el porcentaje
-    (entero, de 0 a 100) de pedidos confirmados y alimenta el gráfico de dona.
+    pedidos confirmados. ``pct_confirmados`` y ``pct_cancelados`` son
+    porcentajes enteros (0 a 100) sobre el total de pedidos filtrados.
+
+    ``grafico`` trae una entrada por día (máximo ``DIAS_EN_GRAFICO``) con
+    ``total``, ``confirmados``, ``cancelados`` y ``porciones`` (solo de
+    pedidos confirmados). La clave ``alto`` es el alto en píxeles de la
+    barra de porciones. Cada producto de ``top_productos`` trae ``pct``, su
+    tamaño relativo al más pedido (el más pedido vale 100).
 
     Args:
         request: Petición HTTP. Los filtros llegan en ``request.GET``.
@@ -150,7 +159,8 @@ def dashboard(request: HttpRequest) -> HttpResponse:
         PermissionDenied: Si el usuario no es administrativo (HTTP 403).
 
     Efectos:
-        Crea un registro de consulta en ``Historial``.
+        Crea un registro de consulta en ``Historial``. La tarjeta
+        "Actividad reciente" muestra los registros anteriores a esa consulta.
     """
     _solo_administracion(request)
     pedidos_qs, formulario = _filtrar_pedidos(request.GET)
@@ -167,25 +177,49 @@ def dashboard(request: HttpRequest) -> HttpResponse:
     for p in confirmados:
         for detalle in p.detalles.all():
             productos[detalle.producto.nombre] += detalle.cantidad
+    mas_pedidos = productos.most_common(CANTIDAD_TOP_PRODUCTOS)
+    # El producto más pedido ocupa el 100% de la barra; los demás son proporcionales.
+    mayor = mas_pedidos[0][1] if mas_pedidos else 1
     top_productos = [
-        {"nombre": nombre, "total": total}
-        for nombre, total in productos.most_common(CANTIDAD_TOP_PRODUCTOS)
+        {"nombre": nombre, "total": total, "pct": round(total / mayor * 100)}
+        for nombre, total in mas_pedidos
     ]
 
-    fechas = Counter(p.fecha_servicio for p in pedidos)
-    ultimos_dias = sorted(fechas.items())[-DIAS_EN_GRAFICO:]
-    # default=1 evita dividir por cero cuando no hay pedidos.
-    maximo = max((cantidad for _, cantidad in ultimos_dias), default=1)
+    # Resumen por día: pedidos totales, confirmados, cancelados y porciones.
+    dias: dict[date, dict[str, int]] = {}
+    for p in pedidos:
+        dia = dias.setdefault(
+            p.fecha_servicio,
+            {"total": 0, "confirmados": 0, "cancelados": 0, "porciones": 0},
+        )
+        dia["total"] += 1
+        if p.estado == Pedido.Estado.CONFIRMADO:
+            dia["confirmados"] += 1
+            dia["porciones"] += sum(detalle.cantidad for detalle in p.detalles.all())
+        elif p.estado == Pedido.Estado.CANCELADO:
+            dia["cancelados"] += 1
+    ultimos_dias = sorted(dias.items())[-DIAS_EN_GRAFICO:]
+    # "or 1" evita dividir por cero cuando no hay pedidos o ninguno está
+    # confirmado (sin porciones).
+    maximo = max((datos["porciones"] for _, datos in ultimos_dias), default=1) or 1
     # La barra más alta mide ALTO_MAXIMO_BARRA_PX y las demás son proporcionales.
     grafico = [
-        {"fecha": fecha, "total": cantidad,
-         "alto": round(cantidad / maximo * ALTO_MAXIMO_BARRA_PX)}
-        for fecha, cantidad in ultimos_dias
+        {"fecha": fecha, **datos,
+         "alto": round(datos["porciones"] / maximo * ALTO_MAXIMO_BARRA_PX)}
+        for fecha, datos in ultimos_dias
     ]
 
-    # Porcentaje entero para el gráfico de dona. Sin pedidos vale 0 (la
-    # plantilla muestra un aviso en vez del gráfico).
+    # Porcentajes enteros para los indicadores y la dona. Sin pedidos valen 0
+    # (la plantilla muestra un aviso en vez del gráfico).
     pct_confirmados = round(len(confirmados) / len(filas) * 100) if filas else 0
+    pct_cancelados = 100 - pct_confirmados if filas else 0
+
+    # Se leen antes de registrar la consulta actual, para que la tarjeta
+    # muestre lo ocurrido antes y no esta misma visita.
+    actividad = list(
+        Historial.objects.select_related("usuario")
+        .order_by("-fecha_hora")[:CANTIDAD_ACTIVIDAD_RECIENTE]
+    )
 
     Historial.objects.create(
         usuario=request.user,
@@ -203,9 +237,11 @@ def dashboard(request: HttpRequest) -> HttpResponse:
             "cancelados": cancelados,
             "porciones": porciones,
             "pct_confirmados": pct_confirmados,
+            "pct_cancelados": pct_cancelados,
         },
         "top_productos": top_productos,
         "grafico": grafico,
+        "actividad": actividad,
     })
 
 
