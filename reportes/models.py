@@ -19,7 +19,9 @@ class Producto(models.Model):
     """
 
     nombre = models.CharField(max_length=100, unique=True)
-    precio = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+    precio = models.DecimalField(
+        max_digits=10, decimal_places=2, validators=[MinValueValidator(0)]
+    )
     activo = models.BooleanField(default=True)
 
     class Meta:
@@ -31,7 +33,7 @@ class Producto(models.Model):
             # precios negativos aunque se guarde por fuera del formulario.
             models.CheckConstraint(
                 condition=models.Q(precio__gte=0),
-                name="producto_precio_no_negativo"
+                name="producto_precio_no_negativo",
             )
         ]
 
@@ -60,14 +62,16 @@ class Pedido(models.Model):
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.PROTECT,
-        related_name="pedidos"
+        related_name="pedidos",
     )
 
     fecha_servicio = models.DateField()
 
     fecha_hora_creacion = models.DateTimeField(auto_now_add=True)
 
-    estado = models.CharField(max_length=20, choices=Estado.choices, default=Estado.CONFIRMADO)
+    estado = models.CharField(
+        max_length=20, choices=Estado.choices, default=Estado.CONFIRMADO
+    )
 
     class Meta:
         verbose_name = "Pedido"
@@ -77,7 +81,7 @@ class Pedido(models.Model):
             # El dashboard filtra casi siempre por fecha y estado.
             models.Index(
                 fields=["fecha_servicio", "estado"],
-                name="pedido_fecha_estado_idx"
+                name="pedido_fecha_estado_idx",
             )
         ]
 
@@ -97,8 +101,12 @@ class DetallePedido(models.Model):
         cantidad: Número de porciones. Mínimo 1.
     """
 
-    pedido = models.ForeignKey(Pedido, on_delete=models.CASCADE, related_name="detalles")
-    producto = models.ForeignKey(Producto, on_delete=models.PROTECT, related_name="detalles_pedido")
+    pedido = models.ForeignKey(
+        Pedido, on_delete=models.CASCADE, related_name="detalles"
+    )
+    producto = models.ForeignKey(
+        Producto, on_delete=models.PROTECT, related_name="detalles_pedido"
+    )
     cantidad = models.PositiveIntegerField(validators=[MinValueValidator(1)])
 
     class Meta:
@@ -107,13 +115,12 @@ class DetallePedido(models.Model):
         constraints = [
             # Un mismo producto no puede repetirse dentro de un pedido.
             models.UniqueConstraint(
-                fields=["pedido", "producto"],
-                name="detalle_producto_unico"
+                fields=["pedido", "producto"], name="detalle_producto_unico"
             ),
             models.CheckConstraint(
                 condition=models.Q(cantidad__gte=1),
-                name="detalle_cantidad_positiva"
-            )
+                name="detalle_cantidad_positiva",
+            ),
         ]
 
     def __str__(self) -> str:
@@ -138,7 +145,11 @@ class Historial(models.Model):
         CONSULTA = "consulta", "Consulta de reporte"
         EXPORTACION = "exportacion", "Exportación CSV"
 
-    usuario = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.PROTECT, related_name="historial_reportes")
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.PROTECT,
+        related_name="historial_reportes",
+    )
     entidad = models.CharField(max_length=50, default="Pedido")
     accion = models.CharField(max_length=20, choices=Accion.choices)
     fecha_hora = models.DateTimeField(auto_now_add=True)

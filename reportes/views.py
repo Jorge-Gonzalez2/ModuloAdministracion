@@ -19,7 +19,12 @@ from typing import Any
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Q, QuerySet
-from django.http import HttpRequest, HttpResponse, HttpResponseBadRequest, QueryDict
+from django.http import (
+    HttpRequest,
+    HttpResponse,
+    HttpResponseBadRequest,
+    QueryDict,
+)
 from django.shortcuts import render
 
 from .forms import FiltroPedidosForm
@@ -104,7 +109,9 @@ def _filtrar_pedidos(
     return pedidos, formulario
 
 
-def _filas_de_pedidos(pedidos: QuerySet[Pedido] | list[Pedido]) -> list[dict[str, Any]]:
+def _filas_de_pedidos(
+    pedidos: QuerySet[Pedido] | list[Pedido],
+) -> list[dict[str, Any]]:
     """Convierte pedidos en diccionarios simples para la tabla y el CSV.
 
     Args:
@@ -120,18 +127,22 @@ def _filas_de_pedidos(pedidos: QuerySet[Pedido] | list[Pedido]) -> list[dict[str
     filas = []
     for pedido in pedidos:
         detalles = list(pedido.detalles.all())
-        filas.append({
-            "id": pedido.id,
-            "trabajador": pedido.usuario.get_full_name().strip() or pedido.usuario.username,
-            "fecha": pedido.fecha_servicio,
-            "productos": ", ".join(
-                f"{detalle.producto.nombre} x{detalle.cantidad}"
-                for detalle in detalles
-            ) or "Sin productos",
-            "porciones": sum(detalle.cantidad for detalle in detalles),
-            "estado": pedido.estado,
-            "estado_texto": pedido.get_estado_display(),
-        })
+        filas.append(
+            {
+                "id": pedido.id,
+                "trabajador": pedido.usuario.get_full_name().strip()
+                or pedido.usuario.username,
+                "fecha": pedido.fecha_servicio,
+                "productos": ", ".join(
+                    f"{detalle.producto.nombre} x{detalle.cantidad}"
+                    for detalle in detalles
+                )
+                or "Sin productos",
+                "porciones": sum(detalle.cantidad for detalle in detalles),
+                "estado": pedido.estado,
+                "estado_texto": pedido.get_estado_display(),
+            }
+        )
     return filas
 
 
@@ -171,14 +182,16 @@ def dashboard(request: HttpRequest) -> HttpResponse:
 
     confirmados = [p for p in pedidos if p.estado == Pedido.Estado.CONFIRMADO]
     cancelados = sum(p.estado == Pedido.Estado.CANCELADO for p in pedidos)
-    porciones = sum(detalle.cantidad for p in confirmados for detalle in p.detalles.all())
+    porciones = sum(
+        detalle.cantidad for p in confirmados for detalle in p.detalles.all()
+    )
 
     productos: Counter[str] = Counter()
     for p in confirmados:
         for detalle in p.detalles.all():
             productos[detalle.producto.nombre] += detalle.cantidad
     mas_pedidos = productos.most_common(CANTIDAD_TOP_PRODUCTOS)
-    # El producto más pedido ocupa el 100% de la barra; los demás son proporcionales.
+    # El producto más pedido ocupa el 100% de la barra; los demás, menos.
     mayor = mas_pedidos[0][1] if mas_pedidos else 1
     top_productos = [
         {"nombre": nombre, "total": total, "pct": round(total / mayor * 100)}
@@ -195,30 +208,40 @@ def dashboard(request: HttpRequest) -> HttpResponse:
         dia["total"] += 1
         if p.estado == Pedido.Estado.CONFIRMADO:
             dia["confirmados"] += 1
-            dia["porciones"] += sum(detalle.cantidad for detalle in p.detalles.all())
+            dia["porciones"] += sum(
+                detalle.cantidad for detalle in p.detalles.all()
+            )
         elif p.estado == Pedido.Estado.CANCELADO:
             dia["cancelados"] += 1
     ultimos_dias = sorted(dias.items())[-DIAS_EN_GRAFICO:]
     # "or 1" evita dividir por cero cuando no hay pedidos o ninguno está
     # confirmado (sin porciones).
-    maximo = max((datos["porciones"] for _, datos in ultimos_dias), default=1) or 1
-    # La barra más alta mide ALTO_MAXIMO_BARRA_PX y las demás son proporcionales.
+    maximo = (
+        max((datos["porciones"] for _, datos in ultimos_dias), default=1) or 1
+    )
+    # La barra más alta mide ALTO_MAXIMO_BARRA_PX; las demás, proporcional.
     grafico = [
-        {"fecha": fecha, **datos,
-         "alto": round(datos["porciones"] / maximo * ALTO_MAXIMO_BARRA_PX)}
+        {
+            "fecha": fecha,
+            **datos,
+            "alto": round(datos["porciones"] / maximo * ALTO_MAXIMO_BARRA_PX),
+        }
         for fecha, datos in ultimos_dias
     ]
 
     # Porcentajes enteros para los indicadores y la dona. Sin pedidos valen 0
     # (la plantilla muestra un aviso en vez del gráfico).
-    pct_confirmados = round(len(confirmados) / len(filas) * 100) if filas else 0
+    pct_confirmados = (
+        round(len(confirmados) / len(filas) * 100) if filas else 0
+    )
     pct_cancelados = 100 - pct_confirmados if filas else 0
 
     # Se leen antes de registrar la consulta actual, para que la tarjeta
     # muestre lo ocurrido antes y no esta misma visita.
     actividad = list(
-        Historial.objects.select_related("usuario")
-        .order_by("-fecha_hora")[:CANTIDAD_ACTIVIDAD_RECIENTE]
+        Historial.objects.select_related("usuario").order_by("-fecha_hora")[
+            :CANTIDAD_ACTIVIDAD_RECIENTE
+        ]
     )
 
     Historial.objects.create(
@@ -228,21 +251,25 @@ def dashboard(request: HttpRequest) -> HttpResponse:
         detalle=f"Consulta administrativa: {len(filas)} pedido(s).",
     )
 
-    return render(request, "reportes/dashboard.html", {
-        "formulario": formulario,
-        "filas": filas,
-        "indicadores": {
-            "total": len(filas),
-            "confirmados": len(confirmados),
-            "cancelados": cancelados,
-            "porciones": porciones,
-            "pct_confirmados": pct_confirmados,
-            "pct_cancelados": pct_cancelados,
+    return render(
+        request,
+        "reportes/dashboard.html",
+        {
+            "formulario": formulario,
+            "filas": filas,
+            "indicadores": {
+                "total": len(filas),
+                "confirmados": len(confirmados),
+                "cancelados": cancelados,
+                "porciones": porciones,
+                "pct_confirmados": pct_confirmados,
+                "pct_cancelados": pct_cancelados,
+            },
+            "top_productos": top_productos,
+            "grafico": grafico,
+            "actividad": actividad,
         },
-        "top_productos": top_productos,
-        "grafico": grafico,
-        "actividad": actividad,
-    })
+    )
 
 
 def _celda_segura_csv(valor: object) -> str:
@@ -289,24 +316,42 @@ def exportar_csv(request: HttpRequest) -> HttpResponse:
     # Aquí sí se rechaza: exportar un archivo vacío por un filtro mal escrito
     # podría pasar inadvertido.
     if not formulario.is_valid():
-        return HttpResponseBadRequest("Filtros no válidos. Corrígelos antes de exportar.")
+        return HttpResponseBadRequest(
+            "Filtros no válidos. Corrígelos antes de exportar."
+        )
 
     filas = _filas_de_pedidos(pedidos)
     respuesta = HttpResponse(content_type="text/csv; charset=utf-8")
-    respuesta["Content-Disposition"] = 'attachment; filename="pedidos_quicklunch.csv"'
+    respuesta["Content-Disposition"] = (
+        'attachment; filename="pedidos_quicklunch.csv"'
+    )
     # El BOM (﻿) le indica a Excel que el archivo es UTF-8. Sin él, las
     # tildes y la ñ se ven mal. Debe escribirse antes que cualquier fila.
     respuesta.write("﻿")
     # Se usa ";" porque Excel con configuración regional en español separa
     # las columnas con punto y coma.
     escritor = csv.writer(respuesta, delimiter=";")
-    escritor.writerow(["N.º", "Trabajador", "Fecha de servicio", "Productos", "Porciones", "Estado"])
+    escritor.writerow(
+        [
+            "N.º",
+            "Trabajador",
+            "Fecha de servicio",
+            "Productos",
+            "Porciones",
+            "Estado",
+        ]
+    )
     for fila in filas:
-        escritor.writerow([
-            fila["id"], _celda_segura_csv(fila["trabajador"]),
-            fila["fecha"].isoformat(), _celda_segura_csv(fila["productos"]),
-            fila["porciones"], fila["estado_texto"],
-        ])
+        escritor.writerow(
+            [
+                fila["id"],
+                _celda_segura_csv(fila["trabajador"]),
+                fila["fecha"].isoformat(),
+                _celda_segura_csv(fila["productos"]),
+                fila["porciones"],
+                fila["estado_texto"],
+            ]
+        )
 
     Historial.objects.create(
         usuario=request.user,
@@ -332,8 +377,7 @@ def auditoria(request: HttpRequest) -> HttpResponse:
         PermissionDenied: Si el usuario no es administrativo (HTTP 403).
     """
     _solo_administracion(request)
-    historial = (
-        Historial.objects.select_related("usuario")
-        .order_by("-fecha_hora")[:LIMITE_REGISTROS_AUDITORIA]
-    )
+    historial = Historial.objects.select_related("usuario").order_by(
+        "-fecha_hora"
+    )[:LIMITE_REGISTROS_AUDITORIA]
     return render(request, "reportes/auditoria.html", {"historial": historial})

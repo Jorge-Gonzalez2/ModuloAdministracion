@@ -67,12 +67,18 @@ class FiltroPedidosFormTests(SimpleTestCase):
 
     def test_filtros_habituales_se_limpian(self) -> None:
         """Una fecha AAAA-MM-DD y un estado conocido son válidos."""
-        formulario = FiltroPedidosForm({"fecha": "2026-11-24", "estado": "confirmado", "trabajador": "ana"})
+        formulario = FiltroPedidosForm(
+            {
+                "fecha": "2026-11-24",
+                "estado": "confirmado",
+                "trabajador": "ana",
+            }
+        )
         self.assertTrue(formulario.is_valid())
         self.assertEqual(formulario.cleaned_data["fecha"], date(2026, 11, 24))
 
     def test_valores_invalidos_se_rechazan(self) -> None:
-        """Fecha con otro formato, estado desconocido o texto de 101 letras fallan."""
+        """Fecha con otro formato, estado desconocido o texto largo fallan."""
         casos = (
             {"fecha": "24-11-2026"},
             {"estado": "entregado"},
@@ -84,4 +90,6 @@ class FiltroPedidosFormTests(SimpleTestCase):
 
     def test_limite_de_largo_del_trabajador(self) -> None:
         """Un texto de exactamente 100 caracteres sí es válido."""
-        self.assertTrue(FiltroPedidosForm({"trabajador": "a" * 100}).is_valid())
+        self.assertTrue(
+            FiltroPedidosForm({"trabajador": "a" * 100}).is_valid()
+        )
