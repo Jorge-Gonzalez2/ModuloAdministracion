@@ -52,6 +52,10 @@ PREFIJOS_FORMULA_CSV = ("=", "+", "-", "@")
 def _solo_administracion(request: HttpRequest) -> None:
     """Verifica que el usuario de la petición sea administrativo.
 
+    Si no lo es, deja constancia del intento en ``Historial`` antes de
+    rechazarlo. Así la auditoría muestra quién intentó entrar sin permiso
+    (control de acceso con trazabilidad).
+
     Args:
         request: Petición HTTP con un usuario ya autenticado.
 
@@ -60,6 +64,11 @@ def _solo_administracion(request: HttpRequest) -> None:
             responde con HTTP 403.
     """
     if not request.user.is_staff:
+        Historial.objects.create(
+            usuario=request.user,
+            accion=Historial.Accion.ACCESO_DENEGADO,
+            detalle=f"Ruta: {request.path}",
+        )
         raise PermissionDenied("Solo Administración puede consultar reportes.")
 
 

@@ -134,7 +134,7 @@ class Historial(models.Model):
     Attributes:
         usuario: Administrador que realizó la acción.
         entidad: Tipo de dato consultado (por defecto ``Pedido``).
-        accion: ``consulta`` o ``exportacion``.
+        accion: ``consulta``, ``exportacion`` o ``acceso_denegado``.
         fecha_hora: Momento de la acción (automático).
         detalle: Texto libre, por ejemplo la cantidad de pedidos.
     """
@@ -144,6 +144,7 @@ class Historial(models.Model):
 
         CONSULTA = "consulta", "Consulta de reporte"
         EXPORTACION = "exportacion", "Exportación CSV"
+        ACCESO_DENEGADO = "acceso_denegado", "Acceso denegado"
 
     usuario = models.ForeignKey(
         settings.AUTH_USER_MODEL,

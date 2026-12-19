@@ -108,6 +108,16 @@ python -m django --version
 
 La versión esperada es `6.1.3`.
 
+### 4.3.1 Crear el archivo de configuración `.env`
+
+Desde v2.0-EV4 la clave secreta y los datos de la base ya no están escritos en el código. Se leen del archivo `.env`, que no se sube a git. Hay que crearlo **antes** de ejecutar el proyecto o las pruebas:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Abre `.env` y cambia `DJANGO_SECRET_KEY` por una clave propia (el archivo explica cómo generarla). Con XAMPP, los valores de base de datos por defecto sirven tal cual. Si falta la clave, Django se detiene con el mensaje «Falta DJANGO_SECRET_KEY».
+
 ### 4.4 Preparar MariaDB
 
 Iniciar el servicio de MariaDB desde XAMPP o desde el gestor correspondiente.
@@ -239,6 +249,9 @@ El acceso a las funciones administrativas requiere una sesión autenticada y el 
 | `reportes/urls.py` | Rutas del módulo |
 | `reportes/test_unitarias.py` | Pruebas unitarias (sin base de datos) |
 | `reportes/test_integracion.py` | Pruebas de integración |
+| `reportes/test_funcional.py` | Pruebas funcionales (flujos de usuario) |
+| `reportes/test_seguridad.py` | Pruebas de seguridad |
+| `.env.example` | Ejemplo de configuración (copiar a `.env`) |
 | `templates/reportes/base_panel.html` | Plantilla común: menú con íconos y barra superior |
 | `templates/` | Plantillas HTML (dashboard y auditoría extienden la base) |
 | `static/` | CSS (paleta en `base.css`) y JavaScript (`graficos.js` dibuja los gráficos) |
@@ -247,10 +260,12 @@ El acceso a las funciones administrativas requiere una sesión autenticada y el 
 
 ## 7. Pruebas automatizadas
 
-El proyecto incluye **21 pruebas automatizadas** con `django.test`:
+El proyecto incluye **36 pruebas automatizadas** con `django.test`:
 
 - **9 unitarias** (`reportes/test_unitarias.py`): prueban funciones y formularios por separado, con casos habituales, límites e inválidos.
 - **12 de integración** (`reportes/test_integracion.py`): recorren las vistas completas con un cliente de prueba.
+- **5 funcionales** (`reportes/test_funcional.py`): inicio y cierre de sesión, filtros combinados, consulta sin resultados y auditoría.
+- **10 de seguridad** (`reportes/test_seguridad.py`): control de acceso, contraseñas con hash, inyección SQL, reglas de la base de datos y configuración secreta.
 
 Para ejecutarlas todas:
 
@@ -263,7 +278,11 @@ O por separado:
 ```powershell
 python manage.py test reportes.test_unitarias --verbosity 2
 python manage.py test reportes.test_integracion --verbosity 2
+python manage.py test reportes.test_funcional --verbosity 2
+python manage.py test reportes.test_seguridad --verbosity 2
 ```
+
+La matriz completa (ID, categoría, requisito y comando de cada prueba) está en `docs/pruebas.md`.
 
 **Pruebas unitarias**
 
@@ -283,12 +302,19 @@ python manage.py test reportes.test_integracion --verbosity 2
 - **Productos y actividad:** el producto más pedido vale 100 en `pct`, y la actividad reciente muestra solo lo anterior a la consulta actual.
 - **Porcentaje de confirmados:** vale 50 con un pedido confirmado y uno cancelado, y 0 cuando no hay pedidos (sin dividir por cero).
 
+**Pruebas funcionales y de seguridad**
+
+- Un inicio de sesión correcto lleva al panel; con clave incorrecta no se abre sesión; cerrar sesión solo funciona por POST.
+- Un trabajador recibe 403 y su intento queda registrado en la auditoría con el tipo «Acceso denegado».
+- La contraseña se guarda con hash, un texto como `' OR '1'='1` en un filtro se trata como texto, y un precio negativo se rechaza en la base de datos.
+- La clave secreta se lee del entorno; sin ella y sin `DJANGO_DEBUG=True` el proyecto no arranca.
+
 Django utiliza una base de datos de prueba independiente durante la ejecución. El usuario de MariaDB debe disponer de permisos suficientes para crearla y eliminarla.
 
 En una ejecución correcta se espera un resultado equivalente a:
 
 ```text
-Ran 21 tests in ...
+Ran 36 tests in ...
 OK
 ```
 
@@ -314,11 +340,13 @@ Después de instalar el proyecto y cargar los datos, se recomienda comprobar:
 
 El módulo utiliza autenticación y sesiones de Django, protección CSRF, validación de formularios, consultas mediante ORM y comprobación de permisos administrativos.
 
+Desde v2.0-EV4 la clave secreta, `DEBUG`, `ALLOWED_HOSTS` y los datos de la base se leen del archivo `.env` (ver `.env.example`), y los intentos de acceso sin permiso quedan registrados en la auditoría.
+
 La exportación CSV incluye un tratamiento de valores que podrían interpretarse como fórmulas en aplicaciones de hojas de cálculo.
 
 El proyecto está preparado como **prototipo académico local**, no como sistema listo para producción.
 
-Antes de utilizarlo en un entorno público sería necesario, entre otras medidas, externalizar los secretos de configuración, desactivar `DEBUG`, configurar `ALLOWED_HOSTS`, utilizar HTTPS, gestionar adecuadamente los permisos y preparar respaldos de la base de datos.
+Antes de utilizarlo en un entorno público sería necesario, entre otras medidas, utilizar HTTPS, gestionar adecuadamente los permisos y preparar respaldos de la base de datos.
 
 Todos los datos incluidos para la demostración son ficticios.
 
@@ -334,13 +362,15 @@ Cambios de la versión v2.0-EV4 respecto de v1.0-EV3:
 
 - Se documentó el código fuente según el manual de documentación de código en Python (convenciones PEP 8 y PEP 257, docstrings estilo Google): docstrings de módulos, clases, funciones y métodos; anotaciones de tipo; contratos con `Args`, `Returns` y `Raises`; y comentarios que explican decisiones.
 - Los números fijos de `reportes/views.py` pasaron a constantes con nombre (`CANTIDAD_TOP_PRODUCTOS`, `DIAS_EN_GRAFICO`, `ALTO_MAXIMO_BARRA_PX`, `LIMITE_REGISTROS_AUDITORIA`, `PREFIJOS_FORMULA_CSV`).
-- Se agregaron 9 pruebas unitarias y 4 pruebas de integración (de 4 a 21 pruebas).
+- **Mejora técnica 1 (seguridad y trazabilidad, perfectiva):** los intentos de acceso sin permiso (HTTP 403) ahora se guardan en `Historial` con la acción `acceso_denegado` y la ruta pedida (`_solo_administracion`, migración `0002_accion_acceso_denegado`). Antes solo se devolvía el error y no quedaba rastro. Evidencia: `test_acceso_denegado_queda_en_la_auditoria` y `test_auditoria_muestra_los_accesos_denegados` fallan con el código de v1.0-EV3 y aprueban en v2.0-EV4.
+- **Mejora técnica 2 (seguridad, correctiva):** la clave secreta, `DEBUG`, `ALLOWED_HOSTS` y los datos de la base salieron de `config/settings.py` y se leen de `.env`. Antes la clave estaba escrita en el código y `DEBUG` siempre era verdadero. Evidencia: las pruebas de `ConfiguracionSecretaTests` fallan con el `settings.py` anterior y aprueban con el nuevo.
+- Se agregaron pruebas unitarias, de integración, funcionales y de seguridad (de 4 a 36 pruebas).
 - Nuevo diseño del panel (estilo de analítica oscura con turquesa): menú lateral con íconos, barra superior con el usuario, tarjetas de indicadores con íconos y mini gráficos, gráfico de líneas de pedidos confirmados y cancelados por día, barras de porciones por día, ranking de productos con barras, dona de confirmados contra cancelados y tarjeta de actividad reciente. Funciona en tema claro y oscuro; todos los colores se definen como variables al inicio de `static/css/base.css`.
 - Las pantallas comparten la plantilla `base_panel.html` (menú y barra superior), y los gráficos se dibujan con JavaScript propio, sin librerías externas.
 - El dashboard entrega datos nuevos para el diseño: resumen por día (`grafico`), `pct_cancelados`, `pct` de cada producto del ranking y `actividad`.
 - El menú lateral queda fijo en pantalla (el botón «Cerrar sesión» siempre se ve) y la tabla de pedidos ya no ensancha la página en el celular.
 - La tipografía usa las fuentes del sistema (Segoe UI en Windows), por lo que ya no depende de internet.
-- El dashboard entrega `pct_confirmados` (porcentaje de pedidos confirmados) para el gráfico de dona. No cambió ninguna otra regla del módulo.
+- El dashboard entrega `pct_confirmados` (porcentaje de pedidos confirmados) para el gráfico de dona. No cambió ninguna otra regla de negocio del módulo.
 
 La entrega debe incluir el código fuente, migraciones, dependencias, datos de prueba, informe técnico, bitácora de contribuciones y declaración de uso de inteligencia artificial.
 

@@ -13,6 +13,7 @@ __pycache__/
 # Configuración privada
 .env
 .env.*
+!.env.example
 
 # Editores
 .vscode/

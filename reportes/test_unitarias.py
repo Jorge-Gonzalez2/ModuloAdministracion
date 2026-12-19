@@ -8,6 +8,8 @@ habituales, límites e inválidos. No usan base de datos. Se ejecutan con::
 
 from datetime import date
 
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import PermissionDenied
 from django.test import RequestFactory, SimpleTestCase
@@ -48,14 +50,19 @@ class SoloAdministracionTests(SimpleTestCase):
         """Con ``is_staff=True`` la función no lanza error (devuelve None)."""
         request = self.factory.get("/reportes/")
         request.user = self.User(username="admin", is_staff=True)
-        self.assertIsNone(_solo_administracion(request))
+        with patch("reportes.views.Historial") as historial:
+            self.assertIsNone(_solo_administracion(request))
+        historial.objects.create.assert_not_called()
 
     def test_usuario_sin_staff_recibe_permission_denied(self) -> None:
         """Con ``is_staff=False`` se lanza ``PermissionDenied`` (HTTP 403)."""
         request = self.factory.get("/reportes/")
         request.user = self.User(username="trabajador", is_staff=False)
-        with self.assertRaises(PermissionDenied):
-            _solo_administracion(request)
+        with patch("reportes.views.Historial") as historial:
+            with self.assertRaises(PermissionDenied):
+                _solo_administracion(request)
+        # Efecto: antes de rechazar, deja constancia del intento.
+        historial.objects.create.assert_called_once()
 
 
 class FiltroPedidosFormTests(SimpleTestCase):

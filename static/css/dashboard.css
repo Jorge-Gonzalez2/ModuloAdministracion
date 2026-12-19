@@ -215,6 +215,7 @@
 }
 .auditoria-accion--consulta { color: var(--info); background: var(--info-soft); }
 .auditoria-accion--exportacion { color: var(--ok); background: var(--ok-soft); }
+.auditoria-accion--acceso_denegado { color: var(--bad); background: var(--bad-soft); }
 .tabla-auditoria td:last-child { white-space: normal; min-width: 240px; overflow-wrap: anywhere; }
 .tabla-auditoria td:nth-child(4) { white-space: nowrap; }
 
